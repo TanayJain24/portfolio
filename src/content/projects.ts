@@ -45,7 +45,7 @@ export const projects: Project[] = [
     privateSource: true,
     cover: "/projects/racing/evo-00-g-track-1.jpg",
     demo: "racing",
-    demoNote: "The real algorithm, ported from Python to TypeScript and running in a Web Worker in your browser. Generation 1 crashes into everything; by generation 4 someone usually finishes a lap. Switch to the trained driver to see where it ends up.",
+    demoNote: "Opens on a race recorded in TORCS and replayed in 3D: the best driver of five generations, from 1 to 912, racing as ghosts on g-track-1. Drag to orbit, or pick a car to follow. Switch to 2D for the real algorithm, ported from Python to TypeScript and evolving live in a Web Worker in your browser. Generation 1 crashes into everything; by generation 4 someone usually finishes a lap.",
     stats: [
       { label: "Held-out tracks finished", value: "90%" },
       { label: "TORCS lap, gen 157", value: "46.9s" },
@@ -78,6 +78,13 @@ export const projects: Project[] = [
         body: [
           "The successor, Evo Racing Sim, plugs the same evolution core into TORCS — a full 3D racing simulator — running in six Docker containers on Apple Silicon and talking to Python over UDP at about 110× real time. A generation of 100 full laps takes ~30 seconds.",
           "Drivers get 19 rangefinders plus rpm and gear, control the gearbox themselves, and are scored on sector times. By generation 157 the evolved AI ran a 46.91s standing-start lap on g-track-1, beating TORCS's built-in berniw2 bot (50.41s) and within a tenth of berniw (46.82s). There's also a mode where you race a ghost of the best AI yourself.",
+        ],
+      },
+      {
+        heading: "Replaying TORCS in the browser",
+        body: [
+          "TORCS can't run in a web page, so the 3D demo is a recording. TORCS is deterministic in lock-step mode, so re-racing a saved driver reproduces its original race exactly. I took the best driver of generations 1, 10, 50, 157 and 912 from a later 989-generation run, raced them together as ghost cars in the same Docker image, and logged every car every 20 ms of race time.",
+          "The SCR interface never reports x, y or z, only how far along the track a car is, how far across it, and its angle to the track axis. The replay puts those back on g-track-1 as rebuilt from TORCS's own track file, elevation and banking included, the same way Evo Racing Sim's dashboard draws its 3D map. Lap times in the replay are TORCS's own. They come from a different run than the generation-157 lap above, so the numbers differ.",
         ],
       },
     ],
