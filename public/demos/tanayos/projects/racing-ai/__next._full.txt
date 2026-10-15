@@ -1,0 +1,69 @@
+1:"$Sreact.fragment"
+c:"/demos/tanayos/_next/static/chunks/3r9inox2_6qde.js"
+d:"/demos/tanayos/_next/static/chunks/01ilgtni4or_w.js"
+e:"/demos/tanayos/_next/static/chunks/3wt_c6vgyxt43.js"
+f:"/demos/tanayos/_next/static/chunks/0f0sm181eb3ay.js"
+10:"/demos/tanayos/_next/static/chunks/2m67tlflajzny.js"
+11:"/demos/tanayos/_next/static/chunks/0vxpa42j32itl.js"
+12:"/demos/tanayos/_next/static/chunks/0s5r08tft662x.js"
+13:"/demos/tanayos/_next/static/chunks/38ysa38u9urov.js"
+14:"/demos/tanayos/_next/static/chunks/0paa1gts9as_s.js"
+15:"/demos/tanayos/_next/static/chunks/28wfn1pqsipdk.js"
+16:"/demos/tanayos/_next/static/chunks/2nx_f5uurendw.js"
+17:I[68027,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16"],"default",1]
+:HL["/demos/tanayos/_next/static/chunks/3yrztj6incbuq.css","style"]
+:HL["/demos/tanayos/_next/static/chunks/20npp7vb_tsfp.css","style"]
+:HL["/demos/tanayos/_next/static/media/GeistMono_Variable.p.3ms9vq719j3f8.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/demos/tanayos/_next/static/media/Geist_Variable-s.p.0mrjj4bg00-he.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+2:T52f,(function(){try{
+// opened as …/index.html (static hosts don't resolve directory URLs): show the route URL so the router matches
+if(/\/index\.html$/.test(location.pathname))history.replaceState(history.state,"",location.pathname.slice(0,-10)+location.search+location.hash);
+var re=/^(https?|wss?):\/\/(127\.0\.0\.1|localhost):4200/;
+var f=window.fetch;
+window.fetch=function(i,o){var u=typeof i==="string"?i:(i&&i.url)||String(i);
+if(re.test(u))return Promise.resolve(new Response(JSON.stringify({detail:"TanayOS demo: no backend"}),{status:503,headers:{"content-type":"application/json"}}));
+// the router probes a page's directory URL with HEAD before loading its __next.*.txt payloads; static hosts
+// don't resolve directory URLs for public/ files, so answer that probe in-page
+if(o&&o.method==="HEAD"){try{var x=new URL(u,location.href);if(x.origin===location.origin&&x.pathname.indexOf("/demos/tanayos/")===0&&/\/$/.test(x.pathname))return Promise.resolve(new Response(null,{status:200}))}catch(e){}}
+return f.apply(this,arguments)};
+var W=window.WebSocket;
+window.WebSocket=function(u,p){if(re.test(String(u)))throw new Error("TanayOS demo: no backend");return new W(u,p)};
+window.WebSocket.prototype=W.prototype;["CONNECTING","OPEN","CLOSING","CLOSED"].forEach(function(k){window.WebSocket[k]=W[k]});
+}catch(e){}})();6:X
+9:[["children",{"s":"__PAGE__","h":512,"d":{"r":"$La","p":false,"v":null}}]]
+7:[["children",{"s":{"n":"id","t":"d","k":"racing-ai","s":[]},"h":512,"d":{"r":"$L8","p":false,"v":"$6"},"c":"$Q9"}]]
+4:[["children",{"s":"projects","h":512,"d":{"r":"$L5","p":false,"v":"$6"},"c":"$Q7"}]]
+0:{"P":null,"c":["","projects","racing-ai",""],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/demos/tanayos/_next/static/chunks/3yrztj6incbuq.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","1",{"rel":"stylesheet","href":"/demos/tanayos/_next/static/chunks/20npp7vb_tsfp.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/demos/tanayos/_next/static/chunks/3r9inox2_6qde.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/demos/tanayos/_next/static/chunks/01ilgtni4or_w.js","async":true,"nonce":"$undefined"}],["$","script","script-2",{"src":"/demos/tanayos/_next/static/chunks/3wt_c6vgyxt43.js","async":true,"nonce":"$undefined"}],["$","script","script-3",{"src":"/demos/tanayos/_next/static/chunks/0f0sm181eb3ay.js","async":true,"nonce":"$undefined"}],["$","script","script-4",{"src":"/demos/tanayos/_next/static/chunks/2m67tlflajzny.js","async":true,"nonce":"$undefined"}],["$","script","script-5",{"src":"/demos/tanayos/_next/static/chunks/0vxpa42j32itl.js","async":true,"nonce":"$undefined"}],["$","script","script-6",{"src":"/demos/tanayos/_next/static/chunks/0s5r08tft662x.js","async":true,"nonce":"$undefined"}],["$","script","script-7",{"src":"/demos/tanayos/_next/static/chunks/38ysa38u9urov.js","async":true,"nonce":"$undefined"}],["$","script","script-8",{"src":"/demos/tanayos/_next/static/chunks/0paa1gts9as_s.js","async":true,"nonce":"$undefined"}],["$","script","script-9",{"src":"/demos/tanayos/_next/static/chunks/28wfn1pqsipdk.js","async":true,"nonce":"$undefined"}],["$","script","script-10",{"src":"/demos/tanayos/_next/static/chunks/2nx_f5uurendw.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"en","suppressHydrationWarning":true,"className":"dark Ur3q_a_variable iaM1Ya_variable h-full antialiased","children":[["$","head",null,{"children":[["$","script",null,{"dangerouslySetInnerHTML":{"__html":"$2"}}],["$","script",null,{"dangerouslySetInnerHTML":{"__html":"(function(){try{\nvar d=document.documentElement;\nif(location.pathname.indexOf(\"/launch\")!==-1)return;\nif(sessionStorage.getItem(\"tanayos.booted\"))return;\nsessionStorage.setItem(\"tanayos.booted\",\"1\");\nvar lvl=\"full\";try{var v=JSON.parse(localStorage.getItem(\"tanayos.effects.v1\")||\"{}\");if(v&&v.level)lvl=v.level}catch(e){}\nif(lvl===\"off\")return;\nif(window.matchMedia&&matchMedia(\"(prefers-reduced-motion: reduce)\").matches)return;\nd.setAttribute(\"data-booting\",\"1\");\nsetTimeout(function(){d.removeAttribute(\"data-booting\")},3000);\n}catch(e){}})();"}}]]}],"$L3"]}]]}],"p":false,"v":null},"c":"$Q4"},"h":{"r":"$Lb","p":false,"v":null}},"m":"$undefined","G":["$17",["$L18","$L19"]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","l":"$undefined","p":"$undefined","d":"$undefined","b":"Uzggn-8DiqUXnpMCA8gzU"}
+1a:"AmbientBackground"
+1b:I[7160,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16"],"$1a"]
+1c:I[7923,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16"],"CursorGlow"]
+1d:I[28739,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16"],"Providers"]
+1e:I[67646,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16"],"Sidebar"]
+1f:I[73132,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16"],"TopBar"]
+20:I[49464,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16"],"StaleRegion"]
+21:I[39756,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16"],"default"]
+22:I[37457,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16"],"default"]
+23:I[67264,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16"],"ProjectRail"]
+24:"$Sreact.suspense"
+26:I[97367,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16"],"OutletBoundary"]
+28:"ViewportBoundary"
+29:I[97367,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16"],"$28"]
+2b:"MetadataBoundary"
+2c:I[97367,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16"],"$2b"]
+3:["$","body",null,{"className":"min-h-full font-sans","children":[["$","$L1b",null,{}],["$","$L1c",null,{}],["$","$L1d",null,{"children":["$","div",null,{"className":"flex min-h-dvh","children":[["$","div",null,{"data-shell":"sidebar","className":"contents","children":["$","$L1e",null,{}]}],["$","div",null,{"data-shell":"main","className":"flex min-w-0 flex-1 flex-col","children":[["$","$L1f",null,{}],["$","$L20",null,{"className":"flex flex-1 flex-col","children":["$","$L21",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L22",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]]}],["$","div",null,{"data-shell":"rail","className":"contents","children":["$","$L23",null,{}]}]]}]}]]}]
+5:["$","$1","c",{"children":[null,["$","$L21",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L22",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}]
+8:["$","$1","c",{"children":[null,["$","$L21",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L22",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}]
+a:["$","$1","c",{"children":[["$","$24",null,{"fallback":null,"children":"$@25"}],[["$","script","script-0",{"src":"/demos/tanayos/_next/static/chunks/1_udle9e_6xf3.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/demos/tanayos/_next/static/chunks/100ee4lq_10hv.js","async":true,"nonce":"$undefined"}],["$","script","script-2",{"src":"/demos/tanayos/_next/static/chunks/1gl9_5edqyw8g.js","async":true,"nonce":"$undefined"}]],["$","$L26",null,{"children":["$","$24",null,{"name":"Next.MetadataOutlet","children":"$@27"}]}]]}]
+b:["$","$1","h",{"children":[null,["$","$L29",null,{"children":"$L2a"}],["$","$L2c",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$24",null,{"name":"Next.Metadata","children":"$L2d"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}]
+18:["$","link","0",{"rel":"stylesheet","href":"/demos/tanayos/_next/static/chunks/3yrztj6incbuq.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]
+19:["$","link","1",{"rel":"stylesheet","href":"/demos/tanayos/_next/static/chunks/20npp7vb_tsfp.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]
+2e:"/demos/tanayos/_next/static/chunks/1_udle9e_6xf3.js"
+2f:"/demos/tanayos/_next/static/chunks/100ee4lq_10hv.js"
+30:"/demos/tanayos/_next/static/chunks/1gl9_5edqyw8g.js"
+31:I[81973,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16","$2e","$2f","$30"],"ProjectDetail"]
+6:C
+25:["$","$L31",null,{"id":"racing-ai"}]
+2a:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#07080b"}],["$","meta","3",{"name":"color-scheme","content":"dark"}]]
+32:I[27201,["$c","$d","$e","$f","$10","$11","$12","$13","$14","$15","$16"],"IconMark"]
+27:null
+2d:[["$","title","0",{"children":"Project · TanayOS"}],["$","meta","1",{"name":"description","content":"Local-first personal AI command center — interactive demo with simulated data"}],["$","meta","2",{"name":"application-name","content":"TanayOS"}],["$","link","3",{"rel":"icon","href":"/demos/tanayos/favicon.ico?favicon.1jcw_g9wluum5.ico","sizes":"64x64","type":"image/x-icon"}],["$","$L32","4",{}]]

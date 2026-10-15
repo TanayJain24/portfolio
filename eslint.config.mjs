@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Static exports of embedded demos (built elsewhere, served as-is).
+    "public/demos/**",
   ]),
 ]);
 
