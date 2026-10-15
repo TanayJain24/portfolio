@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# tanay-jain.com
 
-## Getting Started
-
-First, run the development server:
+My portfolio. Next.js 16 (App Router, Cache Components) · Tailwind v4 · Motion · Lenis · React Three Fiber.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # production build — run before deploying
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Editing content
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+You almost never need to touch components.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| What | Where |
+|---|---|
+| Name, bio, "Now —" line, status, email, socials | `src/content/site.ts` |
+| Experience, education, skills | `src/content/site.ts` |
+| Projects (cards, index, case studies, ⌘K, sitemap) | `src/content/projects.ts` |
+| Résumé | `public/resume.pdf` |
+| Headshot | `public/me.jpg` |
+| Project media | `public/projects/<slug>/` → set `cover`, `video`, `gallery` |
+| Colors | the variables at the top of `src/app/globals.css` |
 
-## Learn More
+Adding a screen recording: export a short muted `.mp4` (≤ 8 MB, 1280px wide), put it in `public/projects/<slug>/`, and set `video: "/projects/<slug>/demo.mp4"` on the project. It autoplays when visible on cards and case studies.
 
-To learn more about Next.js, take a look at the following resources:
+## Live demos
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Interactive demos live in `src/demos/<id>/` and are loaded client-only (code-split) through `src/demos/demo-embed.tsx`. A project opts in with `demo: "<id>"`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `racing` — the Racing Generations evolution sim, ported from Python to TypeScript
+- `rov` — the ROV photogrammetry viewer (React Three Fiber), model in `public/demos/rov/`
+- `tanayos` — a static, sanitized mock-data build of the TanayOS UI in `public/demos/tanayos/`, embedded in an iframe
 
-## Deploy on Vercel
+## Deploying (when ready)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Push to a GitHub repo (can stay private) and import it on vercel.com — no config needed.
+2. Buy the domain (Cloudflare Registrar or Porkbun), add it in Vercel → Project → Domains, and set the DNS records Vercel shows.
+3. Update `site.url` in `src/content/site.ts` if the domain differs from `tanay-jain.com`.
