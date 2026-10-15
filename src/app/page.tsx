@@ -1,16 +1,13 @@
 import Image from "next/image";
-import Link from "next/link";
 import { education, experience, site, skills } from "@/content/site";
 import { featuredProjects, projects } from "@/content/projects";
 import { Hero } from "@/components/hero";
 import { NetworkMap } from "@/components/network-map";
-import { ProjectStack } from "@/components/project-stack";
+import { WorkSplit } from "@/components/work/work-split";
 import { Reveal } from "@/components/reveal";
 import { CopyEmail } from "@/components/copy-email";
 
 export default function Home() {
-  const more = projects.filter((p) => !p.featured);
-
   return (
     <>
       <Hero />
@@ -34,47 +31,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="work" className="scroll-mt-10">
-        <div className="mx-auto flex max-w-[1400px] items-end justify-between px-5 pb-4 sm:px-10">
-          <Reveal>
-            <span className="label">02 — Selected work</span>
-            <h2 className="mt-4 text-5xl font-medium tracking-[-0.045em] sm:text-7xl">
-              Things I&apos;ve <span className="font-serif font-normal italic">shipped</span>
-            </h2>
-          </Reveal>
-          <span className="label hidden max-w-[16rem] text-right sm:block">
-            Three of these run live in your browser
-          </span>
-        </div>
-        <ProjectStack projects={featuredProjects} />
-
-        <div className="mx-auto max-w-[1400px] px-5 pb-[12vh] pt-6 sm:px-10">
-          <Reveal>
-            <h3 className="label">Also</h3>
-          </Reveal>
-          <ul className="mt-4">
-            {more.map((p) => (
-              <li key={p.slug} className="border-t border-line last:border-b">
-                <Link
-                  href={`/projects/${p.slug}`}
-                  className="group grid gap-1 py-5 sm:grid-cols-[1fr_2fr_auto] sm:items-baseline sm:gap-8"
-                >
-                  <span className="text-xl font-medium tracking-tight transition-colors group-hover:text-accent">{p.title}</span>
-                  <span className="text-muted">{p.summary}</span>
-                  <span className="font-mono text-sm text-muted">{p.year}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <Link
-            href="/projects"
-            className="group mt-8 inline-flex items-center gap-2 rounded-full border border-line px-6 py-3 text-sm transition-colors hover:bg-fg hover:text-bg"
-          >
-            Full index
-            <span className="transition-transform duration-500 group-hover:translate-x-1">→</span>
-          </Link>
-        </div>
-      </section>
+      <WorkSplit featured={featuredProjects} rest={projects.filter((p) => !p.featured)} />
 
       <section id="about" className="scroll-mt-16 border-t border-line px-5 py-[14vh] sm:px-10">
         <div className="mx-auto grid max-w-[1400px] gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-24">
