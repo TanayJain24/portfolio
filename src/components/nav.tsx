@@ -10,7 +10,7 @@ import { openCommandMenu } from "./command-menu";
 
 const links = [
   { href: "/#work", label: "Work" },
-  { href: "/projects", label: "Archive" },
+  { href: "/projects", label: "Index" },
   { href: "/#about", label: "About" },
   { href: site.resume, label: "Resume" },
 ];

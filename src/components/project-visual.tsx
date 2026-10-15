@@ -42,20 +42,15 @@ export function ProjectVisual({ project, priority }: { project: Project; priorit
           className="object-cover"
         />
       ) : (
-        <div className="grid size-full place-items-center">
-          <div
-            aria-hidden
-            className="absolute inset-0 opacity-[0.15]"
-            style={{
-              backgroundImage:
-                "linear-gradient(to right, white 1px, transparent 1px), linear-gradient(to bottom, white 1px, transparent 1px)",
-              backgroundSize: "48px 48px",
-              maskImage: "radial-gradient(ellipse at center, black 30%, transparent 75%)",
-            }}
-          />
-          <span className="relative font-serif text-[clamp(6rem,18vw,14rem)] italic leading-none text-white/90">
-            {project.title.charAt(0)}
-          </span>
+        // No media yet: a plain spec sheet, which reads as more honest than stock art.
+        <div className="flex size-full flex-col justify-end bg-black/15 p-6 font-mono text-xs leading-relaxed text-white/70 sm:p-8">
+          <span className="text-white/40">$ cat {project.slug}/README</span>
+          <span className="mt-3 text-white">{project.title}</span>
+          <span>{project.kind} · {project.year}</span>
+          <span className="mt-3 text-white/40">stack</span>
+          {project.stack.map((s) => (
+            <span key={s} className="pl-4">{s}</span>
+          ))}
         </div>
       )}
     </div>

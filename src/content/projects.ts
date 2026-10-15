@@ -1,110 +1,287 @@
+import type { DemoId } from "@/demos/demo-embed";
+
 // Add a project = add an object to this array. Everything else is generated:
-// the home page cards, /projects grid, the case-study page, its share image,
+// home page cards, the /projects index, the case-study page, its share image,
 // the ⌘K menu and the sitemap.
 //
-// Media: put files in public/projects/<slug>/ and reference them as
-// "/projects/<slug>/cover.jpg". A short muted .mp4 screen recording as `video`
-// plays on hover and on the case-study page — that alone sells a project.
+// Media lives in public/projects/<slug>/. A muted .mp4 as `video` plays on
+// hover and on the case-study page.
 
 export type Project = {
   slug: string;
   title: string;
-  summary: string; // one line, shown on cards
+  summary: string;
   year: string;
+  kind: string; // "Personal", "Club", "Company", "Research"…
   role: string;
-  tags: string[]; // used for the filter on /projects
+  tags: string[];
   stack: string[];
-  featured?: boolean; // shows up in the stacked cards on the home page
-  // Each project gets its own tint — this is what makes the cards feel
-  // designed instead of templated. Pick a muted color that matches the project.
-  tint: string;
+  featured?: boolean;
+  tint: string; // each project gets its own color
   links: { live?: string; github?: string; video?: string };
+  privateSource?: boolean; // repo is private — show "source on request"
   cover?: string;
   video?: string;
+  demo?: DemoId; // live, runnable demo embedded on the page
+  demoNote?: string;
   stats?: { label: string; value: string }[];
-  // Case study. Keep each section to a short paragraph or two.
-  problem: string;
-  build: string;
-  hardPart: string;
-  outcome: string;
-  gallery?: { src: string; alt: string }[];
+  sections: { heading: string; body: string[] }[];
+  gallery?: { src: string; alt: string; caption?: string }[];
 };
 
 export const projects: Project[] = [
   {
-    slug: "example-realtime-app",
-    title: "Relay",
-    summary: "Realtime collaborative notes that sync in under 50ms.",
+    slug: "racing-generations",
+    title: "Racing Generations",
+    summary: "Neural-network drivers that teach themselves to race — from a 2D sim to full 3D TORCS.",
     year: "2026",
+    kind: "Personal",
+    role: "Solo — research & engineering",
+    tags: ["AI", "Simulation"],
+    stack: ["Python", "NumPy", "TORCS", "Docker", "TypeScript"],
+    featured: true,
+    tint: "#24362b",
+    links: {},
+    privateSource: true,
+    demo: "racing",
+    demoNote: "This is the real algorithm, ported to TypeScript and running in your browser. Hit play and watch generation 1 crash into everything.",
+    stats: [
+      { label: "Held-out tracks finished", value: "90%" },
+      { label: "TORCS lap, gen 157", value: "46.9s" },
+      { label: "Cars per generation", value: "100" },
+    ],
+    sections: [
+      {
+        heading: "The question",
+        body: [
+          "Can you get a car to drive well without ever telling it how? No reward shaping from a human driver, no labeled data — just a population of tiny neural networks, a fitness score, and evolution.",
+          "And the harder question: does the driver actually learn to drive, or does it just memorize one track?",
+        ],
+      },
+      {
+        heading: "What I built",
+        body: [
+          "A 2D top-down simulator where 100 cars, each driven by a 15→16→16→3 network (579 weights), race at once. Each car sees the world through rangefinder sensors and outputs steering, throttle and brake. After every generation the best drivers breed the next one.",
+          "The physics is a kinematic bicycle model vectorized across the whole population in a single NumPy call, and the networks run as one batched einsum per layer — so a generation of 100 cars costs about as much as one. I tested the physics against highway-env to 1e-9.",
+          "I implemented four algorithms side by side — a classic genetic algorithm, MAP-Elites, NEAT, and a 'layer evolution' mode where networks can add and remove layers. Layer evolution ended up deleting every hidden layer and settling on a direct sensors→controls network, which was a fun result.",
+        ],
+      },
+      {
+        heading: "Generalization",
+        body: [
+          "The interesting experiment: train on one fixed track and the best driver finishes 0% of tracks it has never seen. Train on a freshly generated random track every generation and it finishes 90% of held-out tracks. A POET-style curriculum landed at 80%.",
+        ],
+      },
+      {
+        heading: "Going 3D",
+        body: [
+          "The successor, Evo Racing Sim, plugs the same evolution core into TORCS — a full 3D racing simulator — running in six Docker containers on Apple Silicon and talking to Python over UDP at about 110× real time. A generation of 100 full laps takes ~30 seconds.",
+          "Drivers get 19 rangefinders plus rpm and gear, control the gearbox themselves, and are scored on sector times. By generation 157 the evolved AI ran a 46.91s standing-start lap on g-track-1, beating TORCS's built-in berniw2 bot (50.41s) and within a tenth of berniw (46.82s). There's also a mode where you race a ghost of the best AI yourself.",
+        ],
+      },
+    ],
+    gallery: [],
+  },
+  {
+    slug: "tanayos",
+    title: "TanayOS",
+    summary: "My personal AI command center — one chat box that routes to coding agents, local models and my calendar.",
+    year: "2026",
+    kind: "Personal",
     role: "Solo — design & engineering",
-    tags: ["Web", "Systems"],
-    stack: ["Next.js", "TypeScript", "WebSockets", "Postgres"],
+    tags: ["AI", "Web", "Systems"],
+    stack: ["Next.js", "FastAPI", "Ollama", "Claude Code", "SQLite", "WebSockets"],
     featured: true,
-    tint: "#2F4A3A",
-    links: { github: "https://github.com/your-username/relay" },
-    stats: [
-      { label: "Sync latency", value: "<50ms" },
-      { label: "Users", value: "1.2k" },
-    ],
-    problem:
-      "EXAMPLE PROJECT — replace me. What was broken or missing? Who had the problem? One or two sentences, no buzzwords.",
-    build:
-      "What you actually built and the key decisions you made. Mention the architecture in plain language.",
-    hardPart:
-      "The single hardest technical problem and how you solved it. This is the paragraph interviewers read.",
-    outcome:
-      "Numbers if you have them: users, speed, grade, prize, stars. Otherwise, what you learned that changed how you work.",
-  },
-  {
-    slug: "example-ml-project",
-    title: "Lens",
-    summary: "On-device model that tags photos without leaving your phone.",
-    year: "2025",
-    role: "Team of 3 — ML lead",
-    tags: ["ML", "Mobile"],
-    stack: ["PyTorch", "Core ML", "Swift"],
-    featured: true,
-    tint: "#3B3552",
+    tint: "#2b2838",
     links: {},
+    privateSource: true,
+    demo: "tanayos",
+    demoNote: "The real UI, running on sample data. Click around — it's the same app I use every day, minus my inbox.",
     stats: [
-      { label: "Model size", value: "8MB" },
-      { label: "Accuracy", value: "94%" },
+      { label: "Tests", value: "373" },
+      { label: "Integrations", value: "9" },
+      { label: "Lines of code", value: "53k" },
     ],
-    problem: "EXAMPLE PROJECT — replace me.",
-    build: "What you built.",
-    hardPart: "The hardest part.",
-    outcome: "The result.",
+    sections: [
+      {
+        heading: "The problem",
+        body: [
+          "I was juggling five active projects, three AI tools, a calendar, a to-do app and a pile of deadlines. Every context switch meant opening a different window and re-explaining what I was doing.",
+        ],
+      },
+      {
+        heading: "What I built",
+        body: [
+          "TanayOS is a local web app with one chat box. Every message goes through a hybrid router — fast rules first, then a small local model (qwen3:4b on Ollama) that only decides intent and which project you mean. It never touches code itself.",
+          "Coding requests launch real Claude Code sessions in a pseudo-terminal and stream them live into an in-browser xterm, one session per project with a queue, a tool allowlist and a confirmation step before anything gets pushed. General questions go to Gemini. Factual questions like \"what's running?\" are answered straight from system state, so nothing gets hallucinated.",
+        ],
+      },
+      {
+        heading: "The details",
+        body: [
+          "A FastAPI + SQLite backend with a WebSocket event bus drives the UI. Nine integrations — calendar, mail, to-dos, deadlines, deploys, a morning briefing, memory and a self-diagnostic 'doctor'. A usage monitor tracks tokens over rolling 5-hour and 7-day windows and warns at 80% and 90%.",
+          "It runs always-on as macOS LaunchAgents, installs as a PWA on my phone, and has a Chrome side-panel extension for checking fixes in place. 373 pytest tests keep it honest.",
+        ],
+      },
+    ],
   },
   {
-    slug: "example-hackathon",
-    title: "Boilermap",
-    summary: "Campus navigation that knows which doors are actually open.",
-    year: "2025",
-    role: "Hackathon — 36 hours",
-    tags: ["Web", "Hackathon"],
-    stack: ["React", "Mapbox", "Firebase"],
+    slug: "rov-3d-vision",
+    title: "ROV Vision",
+    summary: "Turning underwater photos into 3D models you can measure — for Purdue's competition robot.",
+    year: "2024 — Now",
+    kind: "Club · Purdue IEEE ROV",
+    role: "Vice President + Software Engineer",
+    tags: ["Computer Vision", "3D"],
+    stack: ["Python", "OpenCV", "Open3D", "MiDaS", "COLMAP", "React Three Fiber"],
     featured: true,
-    tint: "#5A4326",
-    links: {},
-    problem: "EXAMPLE PROJECT — replace me.",
-    build: "What you built.",
-    hardPart: "The hardest part.",
-    outcome: "The result.",
+    tint: "#1f2b35",
+    links: { github: "https://github.com/purduerov/X18-CV" },
+    demo: "rov",
+    demoNote: "A photogrammetry scan of our PVC ROV frame. Drag to orbit, click two points to measure — this is the viewer I built for the team.",
+    stats: [
+      { label: "Detection accuracy", value: "92.6%" },
+      { label: "Depth error", value: "−18%" },
+    ],
+    sections: [
+      {
+        heading: "The problem",
+        body: [
+          "At the MATE ROV competition, a lot of tasks come down to measuring things you can only see through a camera — underwater, through murky water and a fisheye lens. Eyeballing it from a video feed loses points.",
+        ],
+      },
+      {
+        heading: "What I built",
+        body: [
+          "A pipeline that turns what the ROV sees into geometry. Photos go through photogrammetry (Reality Capture and COLMAP) to produce a textured mesh; single frames go through MiDaS monocular depth estimation and get back-projected into point clouds with Open3D.",
+          "I engineered a stereo vision approach that cut depth-estimation error by 18%, built a 360° photosphere stitching method for immersive underwater views, and wrote the 3D viewer above: a React Three Fiber app with scale calibration, a measure tool and clipping planes so the pilot can pull real-world dimensions straight off a scan.",
+        ],
+      },
+      {
+        heading: "With the team",
+        body: [
+          "The vision stack is a team effort. Alongside my 3D work, our real-time underwater object detection pipeline — including a YOLO model that classifies three species of crab for a competition task — reaches 92.6% accuracy.",
+        ],
+      },
+    ],
   },
   {
-    slug: "example-systems",
-    title: "tinykv",
-    summary: "A log-structured key-value store written from scratch in Rust.",
-    year: "2025",
+    slug: "pantheon",
+    title: "Pantheon",
+    summary: "Competitive extracurricular programs for K-12 schools — debate, DECA, Model UN and more. I'm the CTO.",
+    year: "2024 — Now",
+    kind: "Company",
+    role: "Chief Technology Officer",
+    tags: ["Company", "Web", "AI"],
+    stack: ["Next.js", "TypeScript", "Postgres", "Vercel"],
+    featured: true,
+    tint: "#3a2f22",
+    links: { live: "https://pantheonprep.com" },
+    cover: "/projects/pantheon/students.jpg",
+    sections: [
+      {
+        heading: "What Pantheon does",
+        body: [
+          "Pantheon partners with K-12 schools to build and run competitive extracurricular programs — debate, DECA, FBLA, Model UN, Science Olympiad and chess — led by people who have actually competed at the top level.",
+        ],
+      },
+      {
+        heading: "My role",
+        body: [
+          "As CTO I lead the technical vision: the web platform that schools, coaches and students use, and the AI-powered learning tools we're building on top of it. It's a Next.js and TypeScript platform on Vercel with a hosted Postgres backend.",
+          "The product itself is private, so this page sticks to what's public — visit pantheonprep.com to see it.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "paper-trader",
+    title: "Paper Trader",
+    summary: "A backtesting lab built to catch itself overfitting — evolved strategies, strict train/test splits, lookahead audits.",
+    year: "2026",
+    kind: "Personal",
     role: "Solo",
-    tags: ["Systems"],
-    stack: ["Rust"],
-    tint: "#26323F",
+    tags: ["AI", "Data"],
+    stack: ["Python", "pandas", "NumPy", "SciPy"],
+    tint: "#2c3326",
     links: {},
-    problem: "EXAMPLE PROJECT — replace me.",
-    build: "What you built.",
-    hardPart: "The hardest part.",
-    outcome: "The result.",
+    privateSource: true,
+    sections: [
+      {
+        heading: "The idea",
+        body: [
+          "Most backtests lie, usually by accident: they peek at future data or get tuned until they look good. This is a sandbox for comparing trading models on historical data with fake money, designed so it's hard to fool yourself.",
+        ],
+      },
+      {
+        heading: "How it works",
+        body: [
+          "Strategy families evolve on 2020–2023 data only; 2024 onward is held out for testing. Finalists have to pass statistical gates — probability of backtest overfitting and a deflated Sharpe ratio — before they're compared against simply holding VOO.",
+          "An audit script checks every model for lookahead bias and pricing errors, option pricing is calibrated against real quotes, and runs are pinned to be exactly reproducible. Each (starting cash, start date) pair is its own fresh simulation, since a small account can't take some trades at all.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "autonomous-motorsports",
+    title: "Autonomous Motorsports",
+    summary: "Synthetic data and semantic segmentation for an autonomous race car.",
+    year: "2025",
+    kind: "Research · Purdue VIP",
+    role: "Undergraduate Researcher",
+    tags: ["AI", "Computer Vision", "Research"],
+    stack: ["PyTorch", "TwinLiteNetPlus", "OpenCV"],
+    tint: "#33262a",
+    links: {},
+    sections: [
+      {
+        heading: "What I did",
+        body: [
+          "Fine-tuned a TwinLiteNetPlus model for semantic segmentation on synthetic autonomous racing data, and built the automated pipeline that generated it: 5k+ labeled cone masks composited onto real track images.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "engine-data-gan",
+    title: "Engine Data Synthesizer",
+    summary: "A physics-based GAN that generates realistic aircraft-engine data for remaining-useful-life models.",
+    year: "2025",
+    kind: "Research · Rolls-Royce",
+    role: "Undergraduate Researcher",
+    tags: ["AI", "Research"],
+    stack: ["PyTorch", "Python"],
+    tint: "#26303a",
+    links: {},
+    stats: [{ label: "KS similarity", value: "91%" }],
+    sections: [
+      {
+        heading: "What I did",
+        body: [
+          "Built a data synthesizer for aircraft engines from public NASA records, so remaining-useful-life models have more to train on. The GAN pipeline is modular and physics-based, adapts across multiple engine types, and reaches 91% Kolmogorov–Smirnov similarity to real data.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "solar-score",
+    title: "Solar Score",
+    summary: "Predicts how well solar panels would work on a given house.",
+    year: "2024",
+    kind: "Startup",
+    role: "Back-end engineer",
+    tags: ["Web", "Data"],
+    stack: ["FastAPI", "Spring Boot", "AWS"],
+    tint: "#3a3322",
+    links: {},
+    sections: [
+      {
+        heading: "What I did",
+        body: [
+          "Built FastAPI microservices that pull property data from OpenWeather, Google Maps and Zillow, a Java Spring Boot REST API with the scoring algorithm, and deployed it on AWS EC2 and S3.",
+        ],
+      },
+    ],
   },
 ];
 

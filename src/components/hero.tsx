@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import { site } from "@/content/site";
 import { EASE } from "./reveal";
+import { LocalTime } from "./local-time";
 
 function Letters({ text, delay = 0 }: { text: string; delay?: number }) {
   return (
@@ -52,7 +53,12 @@ export function Hero() {
               </span>
               {site.status}
             </span>
-            <span className="label">{site.location}</span>
+            <span className="label hidden md:block">
+              <span className="text-faint">Now —</span> {site.now}
+            </span>
+            <span className="label">
+              {site.location} · <LocalTime timeZone={site.timezone} />
+            </span>
           </motion.div>
 
           <h1 className="text-[clamp(4rem,min(17vw,22svh),16rem)] font-medium leading-[0.86] tracking-[-0.055em]">
@@ -70,7 +76,7 @@ export function Hero() {
               transition={{ duration: 1, delay: 0.8, ease: EASE }}
               className="max-w-xl text-lg leading-snug text-muted sm:text-xl"
             >
-              {site.role} at {site.school}. {site.tagline}
+              {site.tagline}
             </motion.p>
             <motion.a
               href="#work"

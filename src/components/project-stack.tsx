@@ -55,9 +55,15 @@ function Card({
           <div>
             <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.08em] text-white/60">
               <span>{String(index + 1).padStart(2, "0")} — {project.year}</span>
-              <span>{project.tags.join(" / ")}</span>
+              <span>{project.kind}</span>
             </div>
-            <h3 className="mt-8 text-5xl font-medium tracking-[-0.04em] sm:text-7xl">{project.title}</h3>
+            <h3 className="mt-8 text-5xl font-medium tracking-[-0.04em] sm:text-6xl xl:text-7xl">{project.title}</h3>
+            {project.demo && (
+              <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-white/80">
+                <span className="size-1.5 rounded-full bg-[#ff6a2e]" />
+                Runs in your browser
+              </span>
+            )}
             <p className="mt-4 max-w-sm text-lg leading-snug text-white/75">{project.summary}</p>
           </div>
 

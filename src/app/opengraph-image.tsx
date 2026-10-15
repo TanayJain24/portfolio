@@ -27,7 +27,7 @@ export default function Image() {
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 170, letterSpacing: -9, lineHeight: 0.9 }}>{site.name}</div>
           <div style={{ fontSize: 36, color: "#6d685b", marginTop: 28 }}>
-            {`${site.role} · ${site.school}`}
+            {`${site.role} · ${site.location}`}
           </div>
         </div>
       </div>

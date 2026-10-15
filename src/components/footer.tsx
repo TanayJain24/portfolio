@@ -3,9 +3,10 @@ import { site } from "@/content/site";
 export function Footer() {
   return (
     <footer className="border-t border-line px-5 py-10 sm:px-10">
-      <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-4">
+      <div className="mx-auto grid max-w-[1400px] gap-6 sm:grid-cols-[1fr_auto_auto] sm:items-center sm:gap-10">
+        <span className="label">© 2026 {site.name}. Designed and built in West Lafayette.</span>
         <span className="label">
-          © {site.name} — built from scratch with Next.js
+          build {process.env.NEXT_PUBLIC_BUILD_SHA} · {process.env.NEXT_PUBLIC_BUILD_DATE}
         </span>
         <ul className="flex gap-5">
           {site.socials.map((s) => (

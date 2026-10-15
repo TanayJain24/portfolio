@@ -3,8 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProject, projects } from "@/content/projects";
+import { site } from "@/content/site";
 import { ProjectVisual } from "@/components/project-visual";
 import { Reveal } from "@/components/reveal";
+import { DemoEmbed } from "@/demos/demo-embed";
 
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
@@ -25,15 +27,8 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
   const index = projects.indexOf(project);
   const next = projects[(index + 1) % projects.length];
 
-  const sections = [
-    { label: "The problem", body: project.problem },
-    { label: "What I built", body: project.build },
-    { label: "The hard part", body: project.hardPart },
-    { label: "Outcome", body: project.outcome },
-  ];
-
   const links = [
-    project.links.live && { label: "Live site", href: project.links.live },
+    project.links.live && { label: "Visit site", href: project.links.live },
     project.links.github && { label: "Source", href: project.links.github },
     project.links.video && { label: "Demo video", href: project.links.video },
   ].filter(Boolean) as { label: string; href: string }[];
@@ -43,9 +38,10 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
       <header className="mx-auto max-w-[1400px] px-5 sm:px-10">
         <Reveal>
           <Link href="/projects" className="label hover:text-fg">
-            ← All projects
+            ← Index
           </Link>
-          <h1 className="mt-8 text-[clamp(4rem,12vw,11rem)] font-medium leading-[0.88] tracking-[-0.055em]">
+          <p className="label mt-10">{project.kind}</p>
+          <h1 className="mt-3 text-[clamp(3.5rem,11vw,10rem)] font-medium leading-[0.88] tracking-[-0.055em]">
             {project.title}
           </h1>
           <p className="mt-6 max-w-2xl text-xl leading-snug text-muted sm:text-2xl">{project.summary}</p>
@@ -59,15 +55,17 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
             <div>
               <dt className="label">Links</dt>
               <dd className="mt-2 flex flex-col gap-1">
-                {links.length ? (
-                  links.map((l) => (
-                    <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="w-fit underline-offset-4 hover:underline">
-                      {l.label} ↗
-                    </a>
-                  ))
-                ) : (
-                  <span className="text-muted">—</span>
+                {links.map((l) => (
+                  <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="w-fit underline-offset-4 hover:underline">
+                    {l.label} ↗
+                  </a>
+                ))}
+                {project.privateSource && (
+                  <a href={`mailto:${site.email}?subject=${encodeURIComponent(project.title)}`} className="w-fit text-muted underline-offset-4 hover:text-fg hover:underline">
+                    Source private — ask me
+                  </a>
                 )}
+                {!links.length && !project.privateSource && <span className="text-muted">—</span>}
               </dd>
             </div>
           </dl>
@@ -75,9 +73,26 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
       </header>
 
       <Reveal delay={0.15} className="mx-auto mt-16 max-w-[1500px] px-3 sm:px-6">
-        <div className="aspect-[16/9] overflow-hidden rounded-[28px] sm:rounded-[36px]" style={{ backgroundColor: project.tint }}>
-          <ProjectVisual project={project} priority />
-        </div>
+        {project.demo ? (
+          <figure>
+            <div
+              className="relative h-[78svh] min-h-[480px] overflow-hidden rounded-[28px] text-white sm:rounded-[36px] md:h-auto md:aspect-[16/9] md:min-h-0"
+              style={{ backgroundColor: project.tint }}
+            >
+              <DemoEmbed id={project.demo} />
+            </div>
+            {project.demoNote && (
+              <figcaption className="mx-auto mt-4 flex max-w-[1400px] gap-3 px-2 text-sm text-muted sm:px-4">
+                <span className="label shrink-0 pt-0.5 text-accent">Live</span>
+                {project.demoNote}
+              </figcaption>
+            )}
+          </figure>
+        ) : (
+          <div className="aspect-[16/9] overflow-hidden rounded-[28px] sm:rounded-[36px]" style={{ backgroundColor: project.tint }}>
+            <ProjectVisual project={project} priority />
+          </div>
+        )}
       </Reveal>
 
       {project.stats && (
@@ -92,23 +107,32 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
       )}
 
       <div className="mx-auto mt-24 max-w-[1400px] px-5 sm:px-10">
-        {sections.map((s) => (
-          <Reveal key={s.label}>
+        {project.sections.map((s) => (
+          <Reveal key={s.heading}>
             <section className="grid gap-4 border-t border-line py-12 lg:grid-cols-[1fr_2fr]">
-              <h2 className="label pt-2">{s.label}</h2>
-              <p className="max-w-3xl text-xl leading-relaxed tracking-[-0.01em] sm:text-2xl">{s.body}</p>
+              <h2 className="label pt-2">{s.heading}</h2>
+              <div className="max-w-3xl space-y-5 text-lg leading-relaxed sm:text-xl">
+                {s.body.map((para, i) => (
+                  <p key={i} className={i === 0 ? "text-fg" : "text-fg/80"}>
+                    {para}
+                  </p>
+                ))}
+              </div>
             </section>
           </Reveal>
         ))}
       </div>
 
-      {project.gallery && (
-        <div className="mx-auto mt-10 grid max-w-[1500px] gap-4 px-3 sm:px-6 md:grid-cols-2">
-          {project.gallery.map((g) => (
-            <Reveal key={g.src}>
-              <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-surface">
-                <Image src={g.src} alt={g.alt} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
-              </div>
+      {project.gallery && project.gallery.length > 0 && (
+        <div className="mx-auto mt-10 grid max-w-[1500px] gap-x-4 gap-y-10 px-3 sm:px-6 md:grid-cols-2">
+          {project.gallery.map((g, i) => (
+            <Reveal key={g.src} className={project.gallery!.length % 2 === 1 && i === 0 ? "md:col-span-2" : undefined}>
+              <figure>
+                <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-surface">
+                  <Image src={g.src} alt={g.alt} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
+                </div>
+                {g.caption && <figcaption className="mt-3 px-1 text-sm text-muted">{g.caption}</figcaption>}
+              </figure>
             </Reveal>
           ))}
         </div>
