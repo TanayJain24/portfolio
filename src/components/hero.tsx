@@ -1,10 +1,16 @@
 "use client";
 
-import { useRef } from "react";
+import { useCallback, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { motion, useScroll, useTransform } from "motion/react";
 import { site } from "@/content/site";
 import { EASE } from "./reveal";
 import { LocalTime } from "./local-time";
+import type { CloudStats } from "./hero-cloud";
+import meta from "../../public/hero/portrait-points.json";
+
+// WebGL + three.js load after the headline has painted.
+const HeroCloud = dynamic(() => import("./hero-cloud"), { ssr: false });
 
 function Letters({ text, delay = 0 }: { text: string; delay?: number }) {
   return (
@@ -34,12 +40,43 @@ export function Hero() {
   const scale = useTransform(scrollYProgress, [0, 0.6], [1, 0.88]);
   const opacity = useTransform(scrollYProgress, [0.1, 0.6], [1, 0]);
   const y = useTransform(scrollYProgress, [0, 0.6], ["0%", "-6%"]);
+  const capOpacity = useTransform(scrollYProgress, [0, 0.25], [1, 0]);
+  const count = meta.count.toLocaleString("en-US");
+  const mobileFrame = useRef<HTMLDivElement>(null);
+  const desktopFrame = useRef<HTMLDivElement>(null);
+  const [frames] = useState(() => [mobileFrame, desktopFrame]);
   const [first, ...rest] = site.name.split(" ");
+
+  // Live telemetry, written straight to the DOM (no re-render per frame).
+  const telemetry = useRef<HTMLSpanElement>(null);
+  const onStats = useCallback(({ fps, yaw }: CloudStats) => {
+    if (!telemetry.current) return;
+    const deg = Math.round(yaw);
+    telemetry.current.textContent = `${fps} fps · yaw ${deg >= 0 ? "+" : "−"}${String(Math.abs(deg)).padStart(2, "0")}°`;
+  }, []);
 
   return (
     <section ref={ref} className="relative h-[170svh]">
       <div className="sticky top-0 flex h-svh flex-col justify-end overflow-hidden px-5 pb-[8vh] sm:px-10">
-        <motion.div style={{ scale, opacity, y }} className="mx-auto w-full max-w-[1400px] origin-bottom">
+        {/* fig. 1 — point-cloud portrait. The canvas is full-bleed behind the
+            type; the two empty boxes below decide where the bust sits (top band
+            on phones, beside the headline on desktop). */}
+        <HeroCloud progress={scrollYProgress} frames={frames} onStats={onStats} />
+
+        <div className="mt-20 mb-5 flex min-h-0 flex-1 flex-col md:hidden">
+          <div ref={mobileFrame} className="min-h-0 flex-1" />
+          <motion.p
+            style={{ opacity: capOpacity }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 1, delay: 1.6 }}
+            className="label mt-2 text-center text-[0.62rem]"
+          >
+            <span className="text-fg">fig. 1</span> — me, from one photo · {count} pts
+          </motion.p>
+        </div>
+
+        <motion.div style={{ scale, opacity, y }} className="relative mx-auto w-full max-w-[1400px] origin-bottom">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -61,13 +98,37 @@ export function Hero() {
             </span>
           </motion.div>
 
-          <h1 className="text-[clamp(4rem,min(17vw,22svh),16rem)] font-medium leading-[0.86] tracking-[-0.055em]">
-            <Letters text={first} />
-            <br />
-            <span className="font-serif font-normal italic tracking-[-0.03em]">
-              <Letters text={rest.join(" ")} delay={0.15} />
-            </span>
-          </h1>
+          <div className="relative">
+            <h1 className="text-[clamp(4rem,min(17vw,22svh),16rem)] font-medium leading-[0.86] tracking-[-0.055em]">
+              <Letters text={first} />
+              <br />
+              <span className="font-serif font-normal italic tracking-[-0.03em]">
+                <Letters text={rest.join(" ")} delay={0.15} />
+              </span>
+            </h1>
+            <div
+              ref={desktopFrame}
+              className="absolute -top-[11%] -bottom-[15%] right-0 hidden w-[50%] cursor-grab select-none md:block"
+            >
+              <motion.p
+                style={{ opacity: capOpacity }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 1, delay: 1.6 }}
+                className="label pointer-events-none absolute bottom-[16%] right-full mr-4 whitespace-nowrap text-[0.62rem] leading-relaxed"
+              >
+                <span className="text-fg">fig. 1</span> — me, from one photo
+                <br />
+                MiDaS depth → {count} pts
+                <br />
+                drag to orbit
+                <br />
+                <span ref={telemetry} className="text-faint">
+                  &nbsp;
+                </span>
+              </motion.p>
+            </div>
+          </div>
 
           <div className="mt-8 grid gap-6 border-t border-line pt-6 sm:mt-12 sm:grid-cols-[1fr_auto] sm:items-end">
             <motion.p
