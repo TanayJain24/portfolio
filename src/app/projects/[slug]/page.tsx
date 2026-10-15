@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { getProject, projects } from "@/content/projects";
 import { site } from "@/content/site";
 import { ProjectVisual } from "@/components/project-visual";
@@ -19,7 +20,17 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
   return { title: project.title, description: project.summary };
 }
 
-export default async function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
+// Every slug is prerendered via generateStaticParams; the Suspense boundary
+// keeps navigations instant if a new slug ever renders on demand.
+export default function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
+  return (
+    <Suspense fallback={<div className="min-h-svh" />}>
+      <ProjectContent params={params} />
+    </Suspense>
+  );
+}
+
+async function ProjectContent({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const project = getProject(slug);
   if (!project) notFound();
@@ -124,12 +135,21 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
       </div>
 
       {project.gallery && project.gallery.length > 0 && (
-        <div className="mx-auto mt-10 grid max-w-[1500px] gap-x-4 gap-y-10 px-3 sm:px-6 md:grid-cols-2">
-          {project.gallery.map((g, i) => (
-            <Reveal key={g.src} className={project.gallery!.length % 2 === 1 && i === 0 ? "md:col-span-2" : undefined}>
+        <div className="mx-auto mt-10 grid max-w-[1100px] gap-x-4 gap-y-10 px-3 sm:px-6 md:grid-cols-2">
+          {project.gallery.map((g) => (
+            <Reveal key={g.src} className={g.wide ? "md:col-span-2" : undefined}>
               <figure>
-                <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-surface">
-                  <Image src={g.src} alt={g.alt} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
+                <div
+                  className="relative overflow-hidden rounded-3xl"
+                  style={{ aspectRatio: g.ratio ?? "4 / 3", backgroundColor: g.contain ? project.tint : "var(--surface)" }}
+                >
+                  <Image
+                    src={g.src}
+                    alt={g.alt}
+                    fill
+                    sizes={g.wide ? "100vw" : "(min-width: 768px) 50vw, 100vw"}
+                    className={g.contain ? "object-contain p-6" : "object-cover"}
+                  />
                 </div>
                 {g.caption && <figcaption className="mt-3 px-1 text-sm text-muted">{g.caption}</figcaption>}
               </figure>

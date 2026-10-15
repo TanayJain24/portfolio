@@ -258,6 +258,12 @@ export default function RealityCaptureDemo() {
     axis: "y",
   });
 
+  // The viewer only captures wheel/touch after you engage with it, so the page
+  // never gets stuck scrolling over a 3D canvas. Mouse: click in, leave to release.
+  // Touch: an explicit "Interact" tap.
+  const [engaged, setEngaged] = useState(false);
+  const [coarse] = useState(() => typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches);
+
   // Pause rendering entirely while the demo is scrolled out of view.
   useEffect(() => {
     const el = container.current;
@@ -312,13 +318,19 @@ export default function RealityCaptureDemo() {
   const size = bounds ? bounds.getSize(new THREE.Vector3()) : null;
 
   return (
-    <div ref={container} className="relative size-full select-none overflow-hidden text-white">
+    <div
+      ref={container}
+      className="relative size-full select-none overflow-hidden text-white"
+      data-lenis-prevent={engaged ? "" : undefined}
+      onPointerDown={() => !coarse && setEngaged(true)}
+      onPointerLeave={() => !coarse && setEngaged(false)}
+    >
       <Canvas
         frameloop={frameloop}
         dpr={[1, 2]}
         camera={{ fov: 40, near: 0.01, far: 50, position: INITIAL_CAMERA }}
         gl={{ antialias: true, powerPreference: "high-performance" }}
-        className="touch-none"
+        className={coarse && !engaged ? "pointer-events-none" : "touch-none"}
         onCreated={({ gl }) => {
           gl.localClippingEnabled = true;
         }}
@@ -357,6 +369,7 @@ export default function RealityCaptureDemo() {
           ref={controls}
           makeDefault
           enableDamping
+          enableZoom={engaged}
           dampingFactor={0.08}
           autoRotate={autoRotate}
           autoRotateSpeed={0.8}
@@ -380,7 +393,11 @@ export default function RealityCaptureDemo() {
           </div>
         )}
         <div className="text-white/45">
-          {pending ? "Pick a second point" : "Drag to orbit · Click two points to measure"}
+          {pending
+            ? "Pick a second point"
+            : coarse
+              ? "Drag to orbit · Tap two points to measure"
+              : `Drag to orbit · Click two points to measure${engaged ? " · Scroll to zoom" : ""}`}
         </div>
         <div className="text-white/50">
           Scale 1u = {state.cmPerUnit.toFixed(1)} cm{" "}
@@ -481,7 +498,18 @@ export default function RealityCaptureDemo() {
           Clear
         </Btn>
         <Btn onClick={resetView}>Reset</Btn>
+        {coarse && engaged && <Btn onClick={() => setEngaged(false)}>Done</Btn>}
       </div>
+
+      {coarse && !engaged && (
+        <button
+          type="button"
+          onClick={() => setEngaged(true)}
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white px-5 py-2.5 font-mono text-xs uppercase tracking-wider text-black shadow-lg"
+        >
+          Tap to interact
+        </button>
+      )}
 
     </div>
   );

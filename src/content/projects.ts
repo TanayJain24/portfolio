@@ -26,7 +26,7 @@ export type Project = {
   demoNote?: string;
   stats?: { label: string; value: string }[];
   sections: { heading: string; body: string[] }[];
-  gallery?: { src: string; alt: string; caption?: string }[];
+  gallery?: { src: string; alt: string; caption?: string; ratio?: string; contain?: boolean; wide?: boolean }[];
 };
 
 export const projects: Project[] = [
@@ -137,6 +137,7 @@ export const projects: Project[] = [
     featured: true,
     tint: "#1f2b35",
     links: { github: "https://github.com/purduerov/X18-CV" },
+    cover: "/projects/rov/pvc-depth-map.jpg",
     demo: "rov",
     demoNote: "A photogrammetry scan of our PVC ROV frame. Drag to orbit, click two points to measure — this is the viewer I built for the team.",
     stats: [
@@ -163,6 +164,12 @@ export const projects: Project[] = [
           "The vision stack is a team effort. Alongside my 3D work, our real-time underwater object detection pipeline — including a YOLO model that classifies three species of crab for a competition task — reaches 92.6% accuracy.",
         ],
       },
+    ],
+    gallery: [
+      { src: "/projects/rov/pvc-input-photo.jpg", alt: "Photo of the PVC ROV frame", caption: "Input: one photo of the PVC frame.", ratio: "3 / 4" },
+      { src: "/projects/rov/pvc-depth-map.jpg", alt: "MiDaS depth map of the PVC frame", caption: "Output: MiDaS depth estimate — brighter is closer. Back-projected, this becomes a point cloud.", ratio: "3 / 4" },
+      { src: "/projects/rov/pointcloud-tanay.png", alt: "Depth render of Tanay", caption: "Same pipeline on people — a quick sanity check that the depth ordering holds up.", ratio: "3 / 4", contain: true },
+      { src: "/projects/rov/crab-competition.jpg", alt: "Crab detection competition image", caption: "The team's crab-species detection task from competition.", ratio: "1 / 1", contain: true },
     ],
   },
   {
