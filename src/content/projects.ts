@@ -150,7 +150,7 @@ export const projects: Project[] = [
     links: { github: "https://github.com/purduerov/X18-CV" },
     cover: "/projects/rov/pvc-depth-map.jpg",
     demo: "rov",
-    demoNote: "A photogrammetry scan of our PVC ROV frame. Drag to orbit, click two points to measure — this is the viewer I built for the team.",
+    demoNote: "The photogrammetry scan of our PVC ROV frame, in the viewer I built for the team. Measure between any two points, calibrate off one length you know so everything reads in real cm, or slice it open along any axis.",
     stats: [
       { label: "Detection accuracy", value: "92.6%" },
       { label: "Depth error", value: "−18%" },
