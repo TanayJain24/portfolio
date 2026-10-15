@@ -19,8 +19,6 @@ export const site = {
     { label: "GitHub", href: "https://github.com/TanayJain24" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/tanay-jain27/" },
   ],
-  manifesto:
-    "I like problems where you can watch the software get better. Cars that learn a track lap by lap. A pile of underwater photos that turns into a model you can measure. An assistant that knows which of my projects is on fire. I study AI and computer science at Purdue, interned at Apple this summer, and spend the rest of my time building things like these.",
   about: [
     "I'm a junior at Purdue studying Artificial Intelligence and Computer Science, with a minor in Business Economics. This summer I was a software engineering intern at Apple, working on AI video generation for an internal platform with 200K+ users.",
     "Outside class I'm the Vice President of Purdue IEEE ROV, where I work on the vision stack for our underwater robot, and the CTO of Pantheon, which runs competitive extracurricular programs for K-12 schools.",

@@ -79,13 +79,13 @@ export function Hero() {
               {site.tagline}
             </motion.p>
             <motion.a
-              href="#work"
+              href="#network"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 1, delay: 1.1 }}
               className="label group flex items-center gap-2 hover:text-fg"
             >
-              Selected work
+              Initialize network
               <span className="inline-block transition-transform duration-500 ease-out group-hover:translate-y-1">↓</span>
             </motion.a>
           </div>

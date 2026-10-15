@@ -3,7 +3,7 @@ import Link from "next/link";
 import { education, experience, site, skills } from "@/content/site";
 import { featuredProjects, projects } from "@/content/projects";
 import { Hero } from "@/components/hero";
-import { ScrollText } from "@/components/scroll-text";
+import { NetworkMap } from "@/components/network-map";
 import { ProjectStack } from "@/components/project-stack";
 import { Reveal } from "@/components/reveal";
 import { CopyEmail } from "@/components/copy-email";
@@ -15,13 +15,22 @@ export default function Home() {
     <>
       <Hero />
 
-      <section className="px-5 py-[18vh] sm:px-10">
-        <div className="mx-auto max-w-[1400px]">
-          <span className="label">01 — Intro</span>
-          <ScrollText
-            text={site.manifesto}
-            className="mt-8 max-w-5xl text-[clamp(1.9rem,4.2vw,3.8rem)] font-medium leading-[1.08] tracking-[-0.035em]"
-          />
+      <section id="network" className="scroll-mt-16 px-3 pb-[14vh] pt-[6vh] sm:px-6">
+        <div className="mx-auto max-w-[1500px]">
+          <div className="mx-auto flex max-w-[1400px] flex-wrap items-end justify-between gap-6 px-2 pb-8 sm:px-4">
+            <Reveal>
+              <span className="label">01 — Architecture</span>
+              <h2 className="mt-4 text-5xl font-medium tracking-[-0.045em] sm:text-7xl">
+                argmax<span className="text-faint">(</span>
+                <span className="font-serif font-normal italic">Tanay</span>
+                <span className="text-faint">)</span>
+              </h2>
+            </Reveal>
+            <span className="label max-w-[18rem] sm:text-right">Hover a node to trace its path. Click to open it.</span>
+          </div>
+          <Reveal y={40}>
+            <NetworkMap />
+          </Reveal>
         </div>
       </section>
 
