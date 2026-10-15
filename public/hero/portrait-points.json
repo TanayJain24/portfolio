@@ -1,0 +1,20 @@
+{
+  "count": 42000,
+  "scale": 0.852655,
+  "layout": "int16 xyz[count] then uint8 rgb[count]",
+  "bounds": {
+    "x": [
+      -0.653,
+      0.646
+    ],
+    "y": [
+      -0.853,
+      0.707
+    ],
+    "z": [
+      -0.658,
+      0.474
+    ]
+  },
+  "source": "public/me.jpg -> MiDaS DPT_Large"
+}
