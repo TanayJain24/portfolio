@@ -18,6 +18,15 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_BUILD_SHA: gitSha(),
     NEXT_PUBLIC_BUILD_DATE: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
   },
+  // The TanayOS demo is a static export with folder-style routes
+  // (agents/index.html). Map extension-less URLs onto those files so reloads
+  // and deep links inside the demo work.
+  async rewrites() {
+    return [
+      { source: "/demos/tanayos", destination: "/demos/tanayos/index.html" },
+      { source: "/demos/tanayos/:path((?!.*\\.).*)", destination: "/demos/tanayos/:path/index.html" },
+    ];
+  },
   turbopack: {
     root: process.cwd(),
     rules: {

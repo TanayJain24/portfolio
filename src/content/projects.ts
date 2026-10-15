@@ -101,6 +101,7 @@ export const projects: Project[] = [
     tint: "#2b2838",
     links: {},
     privateSource: true,
+    cover: "/projects/tanayos/dashboard.jpg",
     demo: "tanayos",
     demoNote: "The real UI, running on sample data. Click around — it's the same app I use every day, minus my inbox.",
     stats: [
@@ -129,6 +130,10 @@ export const projects: Project[] = [
           "It runs always-on as macOS LaunchAgents, installs as a PWA on my phone, and has a Chrome side-panel extension for checking fixes in place. 373 pytest tests keep it honest.",
         ],
       },
+    ],
+    gallery: [
+      { src: "/projects/tanayos/chat-routing.jpg", alt: "TanayOS chat routing a coding request to an agent", caption: "A coding request gets routed to the right project and kicks off a Claude Code agent.", ratio: "16 / 10", wide: true },
+      { src: "/projects/tanayos/agent-terminal.jpg", alt: "TanayOS agent terminal streaming output", caption: "Agents stream live into an in-browser terminal, with a to-do progress bar and a ship report at the end.", ratio: "16 / 10", wide: true },
     ],
   },
   {

@@ -57,19 +57,19 @@ function Card({
               <span>{String(index + 1).padStart(2, "0")} — {project.year}</span>
               <span>{project.kind}</span>
             </div>
-            <h3 className="mt-8 text-5xl font-medium tracking-[-0.04em] sm:text-6xl xl:text-7xl">{project.title}</h3>
+            <h3 className="mt-6 text-5xl sm:mt-8 font-medium tracking-[-0.04em] sm:text-6xl xl:text-7xl">{project.title}</h3>
             {project.demo && (
               <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-white/80">
                 <span className="size-1.5 rounded-full bg-[#ff6a2e]" />
                 Runs in your browser
               </span>
             )}
-            <p className="mt-4 max-w-sm text-lg leading-snug text-white/75">{project.summary}</p>
+            <p className="mt-4 max-w-sm text-base leading-snug text-white/75 sm:text-lg">{project.summary}</p>
           </div>
 
-          <div className="mt-8 space-y-6">
+          <div className="mt-6 space-y-6 sm:mt-8">
             {project.stats && (
-              <dl className="flex gap-10">
+              <dl className="hidden gap-10 sm:flex">
                 {project.stats.map((s) => (
                   <div key={s.label}>
                     <dd className="text-3xl font-medium tracking-tight">{s.value}</dd>
@@ -78,8 +78,8 @@ function Card({
                 ))}
               </dl>
             )}
-            <div className="flex items-center justify-between gap-4">
-              <ul className="flex flex-wrap gap-1.5">
+            <div className="flex items-center justify-between gap-4 max-sm:justify-end">
+              <ul className="hidden flex-wrap gap-1.5 sm:flex">
                 {project.stack.map((t) => (
                   <li key={t} className="rounded-full border border-white/20 px-2.5 py-1 text-xs text-white/80">
                     {t}
@@ -93,7 +93,7 @@ function Card({
           </div>
         </div>
 
-        <div className="relative min-h-0 flex-1 overflow-hidden lg:m-3 lg:ml-0 lg:rounded-[26px]">
+        <div className="relative min-h-[30%] flex-1 overflow-hidden max-lg:mx-3 max-lg:mb-3 max-lg:rounded-[20px] lg:m-3 lg:ml-0 lg:rounded-[26px]">
           <div className="size-full transition-transform duration-[1.2s] ease-[var(--ease-out)] group-hover:scale-[1.03]">
             <ProjectVisual project={project} priority={index === 0} />
           </div>

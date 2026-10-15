@@ -59,7 +59,8 @@ export function Nav() {
             className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-muted transition-colors hover:text-fg"
             aria-label="Open command menu"
           >
-            <kbd className="font-mono text-xs">⌘K</kbd>
+            <kbd className="hidden font-mono text-xs sm:inline">⌘K</kbd>
+            <span className="sm:hidden">Menu</span>
           </button>
           <ThemeToggle />
         </div>
