@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView } from "motion/react";
-import type { Project } from "@/content/projects";
+import { demoLabel, type Project } from "@/content/projects";
 import { EASE, Reveal } from "../reveal";
 import { Playable } from "./playable";
 import { WorkList } from "./work-list";
@@ -58,7 +58,7 @@ export function WorkSplit({ featured, rest }: { featured: Project[]; rest: Proje
                   {p.demo ? (
                     <>
                       <span className="size-1.5 animate-pulse rounded-full bg-accent" />
-                      Live — {p.title}
+                      {p.demo === "pantheon" ? "Tour" : "Live"} — {p.title}
                     </>
                   ) : (
                     p.title
@@ -124,7 +124,8 @@ function Chapter({
         {p.demo && (
           <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-accent/10 px-3.5 py-1.5 font-mono text-xs uppercase tracking-[0.08em] text-accent">
             <span className="size-1.5 animate-pulse rounded-full bg-accent" />
-            Live demo<span className="hidden lg:inline"> — it&apos;s running →</span>
+            {demoLabel(p)}
+            <span className="hidden lg:inline"> — {p.demo === "pantheon" ? "playing" : "it\u2019s running"} →</span>
           </span>
         )}
         <p className="mt-5 max-w-md text-lg leading-snug text-muted">{p.summary}</p>

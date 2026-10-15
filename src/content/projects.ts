@@ -196,6 +196,8 @@ export const projects: Project[] = [
     tint: "#3a2f22",
     links: { live: "https://pantheonprep.com" },
     cover: "/projects/pantheon/students.jpg",
+    demo: "pantheon",
+    demoNote: "A tour of the public site, pantheonprep.com — the product itself is private. Hover to pause, or jump between pages.",
     sections: [
       {
         heading: "What Pantheon does",
@@ -306,6 +308,11 @@ export const projects: Project[] = [
 export const featuredProjects = projects.filter((p) => p.featured);
 
 export const allTags = Array.from(new Set(projects.flatMap((p) => p.tags))).sort();
+
+// Pantheon's "demo" is a tour of its public site, not something running live.
+export function demoLabel(p: Project) {
+  return p.demo === "pantheon" ? "Site tour" : "Live demo";
+}
 
 export function getProject(slug: string) {
   return projects.find((p) => p.slug === slug);

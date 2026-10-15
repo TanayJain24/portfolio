@@ -10,6 +10,7 @@ const demos = {
   racing: dynamic(() => import("./racing"), { ssr: false, loading }),
   rov: dynamic(() => import("./rov"), { ssr: false, loading }),
   tanayos: dynamic(() => import("./tanayos"), { ssr: false, loading }),
+  pantheon: dynamic(() => import("./pantheon"), { ssr: false, loading }),
 };
 
 export type DemoId = keyof typeof demos;

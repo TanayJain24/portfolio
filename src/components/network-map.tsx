@@ -94,14 +94,36 @@ function usePass(enabled: boolean, onEpoch: () => void) {
   return phase;
 }
 
+// Between passes, single sparks wander along random edges so the network never
+// looks switched off.
+type Spark = { id: number; edge: number };
+function useSparks(enabled: boolean, edgeTotal: number) {
+  const [sparks, setSparks] = useState<Spark[]>([]);
+  useEffect(() => {
+    if (!enabled) return;
+    let n = 0;
+    const timer = setInterval(() => {
+      setSparks((s) => [...s.slice(-5), { id: n++, edge: Math.floor(Math.random() * edgeTotal) }]);
+    }, 450);
+    return () => {
+      clearInterval(timer);
+      setSparks([]);
+    };
+  }, [enabled, edgeTotal]);
+  const done = (id: number) => setSparks((s) => s.filter((x) => x.id !== id));
+  return [sparks, done] as const;
+}
+
 export function NetworkMap() {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { amount: 0.4 });
+  const seen = useInView(ref, { amount: 0.25, once: true });
   const reduce = useReducedMotion();
 
   const [hovered, setHovered] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [epoch, setEpoch] = useState(0);
+  const [hoveredLayer, setHoveredLayer] = useState<Layer | null>(null);
   const active = hovered ?? selected;
 
   useEffect(() => {
@@ -122,6 +144,9 @@ export function NetworkMap() {
       ((from === active || path.down.has(from)) && (to === active || path.down.has(to))));
 
   const edges = network.flatMap((n) => n.to.map((t) => ({ from: n, to: byId.get(t)! })));
+  const [sparks, sparkDone] = useSparks(inView && !reduce && !phase && !active, edges.length);
+  const intro = seen && !reduce;
+  const scanLayer = phase?.layer ?? null;
 
   return (
     <div ref={ref} className="grid overflow-hidden rounded-[28px] bg-[#12110e] text-[#ece8de] ring-1 ring-white/5 sm:rounded-[36px] lg:grid-cols-[minmax(0,1fr)_380px]">
@@ -131,7 +156,17 @@ export function NetworkMap() {
             {network.length} nodes · {edgeCount} edges
           </span>
           <span className="tabular-nums">
-            epoch {String(epoch).padStart(3, "0")} · loss <span className="text-[#ff6a2e]">{loss}</span>
+            epoch{" "}
+            <motion.span
+              key={epoch}
+              className="inline-block"
+              initial={{ opacity: 0.3, y: 3 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35 }}
+            >
+              {String(epoch).padStart(3, "0")}
+            </motion.span>{" "}
+            · loss <span className="text-[#ff6a2e]">{loss}</span>
           </span>
         </div>
 
@@ -143,13 +178,56 @@ export function NetworkMap() {
             aria-label="My background as a neural network. Select a node for details."
             onClick={() => setSelected(null)}
           >
+            <defs>
+              <filter id="nm-glow" x="-100%" y="-100%" width="300%" height="300%">
+                <feGaussianBlur stdDeviation="3" result="b" />
+                <feMerge>
+                  <feMergeNode in="b" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+              <radialGradient id="nm-halo">
+                <stop offset="0%" stopColor="#ff6a2e" stopOpacity="0.55" />
+                <stop offset="100%" stopColor="#ff6a2e" stopOpacity="0" />
+              </radialGradient>
+              <pattern id="nm-dots" width="20" height="20" patternUnits="userSpaceOnUse">
+                <circle cx="1" cy="1" r="0.8" fill="rgba(236,232,222,0.07)" />
+              </pattern>
+            </defs>
+            <rect width={W} height={H} fill="url(#nm-dots)" />
+
+            {/* Layer columns: lit while the pass sweeps through them, or on label hover. */}
+            {LAYERS.map((l) => {
+              const on = hoveredLayer === l.id || (scanLayer === LAYER_INDEX[l.id] && !path);
+              return (
+                <motion.rect
+                  key={`col-${l.id}`}
+                  x={LAYER_X[l.id] - 62}
+                  y={42}
+                  width={124}
+                  height={H - 54}
+                  rx={18}
+                  fill="rgba(236,232,222,0.035)"
+                  stroke="rgba(236,232,222,0.07)"
+                  initial={false}
+                  animate={{ opacity: on ? 1 : 0 }}
+                  transition={{ duration: 0.3, ease: "easeOut" }}
+                  pointerEvents="none"
+                />
+              );
+            })}
+
             {LAYERS.map((l) => (
               <text
                 key={l.id}
                 x={LAYER_X[l.id]}
                 y={26}
                 textAnchor="middle"
-                className="fill-[#ece8de]/35 font-mono text-[11px] uppercase tracking-[0.08em]"
+                onMouseEnter={() => setHoveredLayer(l.id)}
+                onMouseLeave={() => setHoveredLayer(null)}
+                className={`cursor-default font-mono text-[11px] uppercase tracking-[0.08em] transition-[fill] duration-200 ${
+                  hoveredLayer === l.id ? "fill-[#ece8de]/70" : "fill-[#ece8de]/35"
+                }`}
               >
                 {l.label}
               </text>
@@ -163,34 +241,80 @@ export function NetworkMap() {
               const firing = !!phase && (phase.dir === "fwd" ? toL === phase.layer : fromL === phase.layer);
               const settled = !!phase && (phase.dir === "fwd" ? toL < phase.layer : fromL > phase.layer);
               const lit = edgeOnPath(from.id, to.id);
-              const width = 0.6 + 0.9 * Math.sqrt((from.weight ?? 1) * (to.weight ?? 1));
+              const width = 0.6 + 1.7 * Math.sqrt((from.weight ?? 1) * (to.weight ?? 1));
 
               let stroke = "rgba(236,232,222,0.13)";
               if (path) stroke = lit ? "#ff6a2e" : "rgba(236,232,222,0.05)";
-              else if (firing) stroke = "rgba(255,106,46,0.75)";
-              else if (settled) stroke = "rgba(255,106,46,0.28)";
+              else if (firing) stroke = "rgba(255,106,46,0.85)";
+              else if (settled) stroke = "rgba(255,106,46,0.3)";
+
+              const [sx, sy, ex, ey] = phase?.dir === "bwd" ? [b.x, b.y, a.x, a.y] : [a.x, a.y, b.x, b.y];
 
               return (
                 <g key={`${from.id}-${to.id}`}>
-                  <line
+                  <motion.line
                     x1={a.x}
                     y1={a.y}
                     x2={b.x}
                     y2={b.y}
                     stroke={stroke}
-                    strokeWidth={lit ? width + 0.6 : width}
+                    strokeWidth={lit || firing ? width + 0.7 : width}
+                    strokeLinecap="round"
                     className="transition-[stroke,stroke-width] duration-300"
+                    filter={lit || firing ? "url(#nm-glow)" : undefined}
+                    initial={reduce ? false : { pathLength: 0 }}
+                    animate={{ pathLength: intro || reduce ? 1 : 0 }}
+                    transition={{ duration: 0.9, delay: 0.25 + fromL * 0.22, ease: EASE }}
                   />
                   {firing && (
-                    <motion.circle
-                      key={`${phase.dir}-${phase.layer}`}
-                      r={3}
-                      fill="#ff6a2e"
-                      initial={phase.dir === "fwd" ? { cx: a.x, cy: a.y, opacity: 1 } : { cx: b.x, cy: b.y, opacity: 1 }}
-                      animate={phase.dir === "fwd" ? { cx: b.x, cy: b.y, opacity: 0.2 } : { cx: a.x, cy: a.y, opacity: 0.2 }}
-                      transition={{ duration: STEP_MS / 1000, ease: "easeInOut" }}
-                    />
+                    <g key={`${phase.dir}-${phase.layer}`} filter="url(#nm-glow)">
+                      <motion.circle
+                        r={4}
+                        fill="#ff6a2e"
+                        initial={{ cx: sx, cy: sy, opacity: 1 }}
+                        animate={{ cx: ex, cy: ey, opacity: [1, 1, 0.15] }}
+                        transition={{ duration: STEP_MS / 1000, ease: "easeInOut" }}
+                      />
+                      <motion.circle
+                        r={2.2}
+                        fill="#ffb08f"
+                        initial={{ cx: sx, cy: sy, opacity: 0.8 }}
+                        animate={{ cx: ex, cy: ey, opacity: [0.8, 0.6, 0] }}
+                        transition={{ duration: STEP_MS / 1000, ease: "easeInOut", delay: 0.06 }}
+                      />
+                    </g>
                   )}
+                </g>
+              );
+            })}
+
+            {sparks.map((sp) => {
+              const e = edges[sp.edge];
+              if (!e) return null;
+              const a = pos.get(e.from.id)!;
+              const b = pos.get(e.to.id)!;
+              return (
+                <g key={sp.id} filter="url(#nm-glow)">
+                  <motion.line
+                    x1={a.x}
+                    y1={a.y}
+                    x2={b.x}
+                    y2={b.y}
+                    stroke="#ff6a2e"
+                    strokeWidth={1.4}
+                    strokeLinecap="round"
+                    initial={{ pathLength: 0, opacity: 0.7 }}
+                    animate={{ pathLength: 1, opacity: [0.7, 0.5, 0] }}
+                    transition={{ duration: 1.6, ease: "easeInOut" }}
+                  />
+                  <motion.circle
+                    r={3.2}
+                    fill="#ff6a2e"
+                    initial={{ cx: a.x, cy: a.y, opacity: 0 }}
+                    animate={{ cx: b.x, cy: b.y, opacity: [0, 1, 1, 0] }}
+                    transition={{ duration: 1.6, ease: "easeInOut" }}
+                    onAnimationComplete={() => sparkDone(sp.id)}
+                  />
                 </g>
               );
             })}
@@ -201,6 +325,7 @@ export function NetworkMap() {
               const dim = !onPath(n.id);
               const layer = LAYER_INDEX[n.layer];
               const pulsing = !!phase && phase.layer === layer && !path;
+              const lit = !path && !!phase && (phase.dir === "fwd" ? layer < phase.layer : layer > phase.layer);
               return (
                 <g
                   key={n.id}
@@ -227,17 +352,37 @@ export function NetworkMap() {
                 >
                   {/* generous invisible hit area */}
                   <circle cx={p.x} cy={p.y} r={p.r + 14} fill="transparent" />
-                  <circle
-                    cx={p.x}
-                    cy={p.y}
-                    r={isActive ? p.r + 3 : pulsing ? p.r + 1.5 : p.r}
-                    className="ring transition-[r,fill,stroke] duration-300"
-                    fill={isActive || pulsing ? "rgba(255,106,46,0.22)" : "rgba(18,17,14,1)"}
-                    stroke={isActive ? "#ff6a2e" : pulsing ? "rgba(255,106,46,0.8)" : "rgba(236,232,222,0.4)"}
-                    strokeWidth={1.2}
-                  />
-                  {isActive && <circle cx={p.x} cy={p.y} r={p.r + 9} fill="none" stroke="rgba(255,106,46,0.25)" />}
-                  <circle cx={p.x} cy={p.y} r={n.layer === "output" ? 4.5 : 3} fill={isActive || pulsing || selected === n.id ? "#ff6a2e" : "#ece8de"} />
+                  <motion.g
+                    initial={reduce ? false : { opacity: 0 }}
+                    animate={{ opacity: intro || reduce ? 1 : 0 }}
+                    transition={{ duration: 0.6, delay: intro ? 0.15 + layer * 0.22 : 0, ease: EASE }}
+                  >
+                    <circle
+                      cx={p.x}
+                      cy={p.y}
+                      r={p.r * 2.6}
+                      fill="url(#nm-halo)"
+                      className="transition-opacity duration-300"
+                      opacity={isActive ? 0.9 : pulsing ? 0.75 : lit || (path && !dim) ? 0.3 : 0}
+                    />
+                    <circle
+                      cx={p.x}
+                      cy={p.y}
+                      r={isActive ? p.r * 1.25 : pulsing ? p.r * 1.15 : p.r}
+                      className="ring transition-[r,fill,stroke] duration-300 ease-[cubic-bezier(.34,1.56,.64,1)]"
+                      fill={isActive || pulsing ? "rgba(255,106,46,0.26)" : "rgba(255,106,46,0.08)"}
+                      stroke={isActive ? "#ff6a2e" : pulsing ? "rgba(255,106,46,0.9)" : "rgba(255,106,46,0.42)"}
+                      strokeWidth={1.2}
+                    />
+                    {isActive && <circle cx={p.x} cy={p.y} r={p.r * 1.25 + 8} fill="none" stroke="rgba(255,106,46,0.3)" />}
+                    <circle
+                      cx={p.x}
+                      cy={p.y}
+                      r={n.layer === "output" ? 4.5 : 3}
+                      fill={isActive || pulsing || lit || selected === n.id ? "#ff6a2e" : "#ece8de"}
+                      filter={isActive || pulsing ? "url(#nm-glow)" : undefined}
+                    />
+                  </motion.g>
                   <text
                     x={p.x}
                     y={p.y + p.r + 18}
@@ -254,9 +399,13 @@ export function NetworkMap() {
             })}
           </svg>
         </div>
-        <p className="px-6 pb-5 font-mono text-[11px] uppercase tracking-[0.08em] text-[#ece8de]/35 sm:px-8 lg:hidden">
-          ← drag to explore · tap a node →
-        </p>
+        <div className="flex items-center justify-between gap-4 px-6 pb-5 font-mono text-[10px] uppercase tracking-[0.1em] text-[#ece8de]/30 sm:px-8 sm:pb-6">
+          <span>Neural architecture v2.0 // 5-layer topology</span>
+          <span className="lg:hidden">← drag · tap a node</span>
+          <span className="hidden tabular-nums lg:inline">
+            {phase ? `${phase.dir === "fwd" ? "forward" : "backprop"} · layer ${phase.layer}` : active ? "trace" : "idle"}
+          </span>
+        </div>
       </div>
 
       <aside className="relative min-h-[340px] border-t border-white/[0.07] lg:border-l lg:border-t-0" aria-live="polite">

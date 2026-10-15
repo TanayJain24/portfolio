@@ -2,30 +2,18 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { AnimatePresence, motion, useMotionValue, useSpring } from "motion/react";
-import type { Project } from "@/content/projects";
-import { ProjectVisual } from "./project-visual";
+import { AnimatePresence, motion } from "motion/react";
+import { demoLabel, type Project } from "@/content/projects";
 import { EASE } from "./reveal";
 
 // A dense, scannable index (year · title · kind · stack) instead of yet another
-// card grid. On desktop a preview follows the cursor over each row.
+// card grid.
 export function ProjectIndex({ projects, tags }: { projects: Project[]; tags: string[] }) {
   const [active, setActive] = useState<string | null>(null);
-  const [hovered, setHovered] = useState<Project | null>(null);
   const shown = active ? projects.filter((p) => p.tags.includes(active)) : projects;
 
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const sx = useSpring(x, { stiffness: 260, damping: 30, mass: 0.6 });
-  const sy = useSpring(y, { stiffness: 260, damping: 30, mass: 0.6 });
-
   return (
-    <div
-      onPointerMove={(e) => {
-        x.set(e.clientX);
-        y.set(e.clientY);
-      }}
-    >
+    <div>
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter by tag">
         {[null, ...tags].map((t) => {
           const selected = active === t;
@@ -58,7 +46,7 @@ export function ProjectIndex({ projects, tags }: { projects: Project[]; tags: st
         <span />
       </div>
 
-      <motion.ul layout className="mt-4 md:mt-0" onPointerLeave={() => setHovered(null)}>
+      <motion.ul layout className="mt-4 md:mt-0">
         <AnimatePresence mode="popLayout" initial={false}>
           {shown.map((p) => (
             <motion.li
@@ -72,7 +60,6 @@ export function ProjectIndex({ projects, tags }: { projects: Project[]; tags: st
             >
               <Link
                 href={`/projects/${p.slug}`}
-                onPointerEnter={() => setHovered(p)}
                 className="group grid gap-1 py-6 md:grid-cols-[90px_1.4fr_1fr_1.2fr_24px] md:items-baseline md:gap-6"
               >
                 <span className="font-mono text-sm text-muted">{p.year.split(" ")[0]}</span>
@@ -80,7 +67,7 @@ export function ProjectIndex({ projects, tags }: { projects: Project[]; tags: st
                   <span className="text-2xl font-medium tracking-tight transition-colors group-hover:text-accent sm:text-3xl">
                     {p.title}
                   </span>
-                  {p.demo && <span className="label ml-3 align-middle text-accent">Live demo</span>}
+                  {p.demo && <span className="label ml-3 align-middle text-accent">{demoLabel(p)}</span>}
                   <span className="mt-1 block text-muted md:hidden">{p.summary}</span>
                 </span>
                 <span className="hidden text-muted md:block">{p.kind}</span>
@@ -94,28 +81,6 @@ export function ProjectIndex({ projects, tags }: { projects: Project[]; tags: st
         </AnimatePresence>
       </motion.ul>
 
-      {/* Cursor-following preview, desktop + fine pointer only */}
-      <motion.div
-        aria-hidden
-        className="pointer-events-none fixed left-0 top-0 z-40 hidden [@media(hover:hover)_and_(min-width:1024px)]:block"
-        style={{ x: sx, y: sy }}
-      >
-        <AnimatePresence>
-          {hovered && (
-            <motion.div
-              key={hovered.slug}
-              initial={{ opacity: 0, scale: 0.85 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              transition={{ duration: 0.35, ease: EASE }}
-              className="absolute left-6 top-6 aspect-[4/3] w-80 overflow-hidden rounded-2xl text-white shadow-2xl shadow-black/25"
-              style={{ backgroundColor: hovered.tint }}
-            >
-              <ProjectVisual project={hovered} />
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.div>
     </div>
   );
 }
