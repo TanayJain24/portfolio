@@ -43,8 +43,9 @@ export const projects: Project[] = [
     tint: "#24362b",
     links: {},
     privateSource: true,
+    cover: "/projects/racing/evo-00-g-track-1.jpg",
     demo: "racing",
-    demoNote: "This is the real algorithm, ported to TypeScript and running in your browser. Hit play and watch generation 1 crash into everything.",
+    demoNote: "The real algorithm, ported from Python to TypeScript and running in a Web Worker in your browser. Generation 1 crashes into everything; by generation 4 someone usually finishes a lap. Switch to the trained driver to see where it ends up.",
     stats: [
       { label: "Held-out tracks finished", value: "90%" },
       { label: "TORCS lap, gen 157", value: "46.9s" },
@@ -63,7 +64,7 @@ export const projects: Project[] = [
         body: [
           "A 2D top-down simulator where 100 cars, each driven by a 15→16→16→3 network (579 weights), race at once. Each car sees the world through rangefinder sensors and outputs steering, throttle and brake. After every generation the best drivers breed the next one.",
           "The physics is a kinematic bicycle model vectorized across the whole population in a single NumPy call, and the networks run as one batched einsum per layer — so a generation of 100 cars costs about as much as one. I tested the physics against highway-env to 1e-9.",
-          "I implemented four algorithms side by side — a classic genetic algorithm, MAP-Elites, NEAT, and a 'layer evolution' mode where networks can add and remove layers. Layer evolution ended up deleting every hidden layer and settling on a direct sensors→controls network, which was a fun result.",
+          "I implemented four algorithms side by side — a classic genetic algorithm, MAP-Elites, NEAT, and a 'layer evolution' mode where networks can add and remove layers. Layer evolution ended up deleting every hidden layer: the best driver is a direct sensors→controls network with just 48 parameters, and it finishes 21 of 24 tracks it has never seen. That's the driver you can switch to in the demo.",
         ],
       },
       {
@@ -80,7 +81,12 @@ export const projects: Project[] = [
         ],
       },
     ],
-    gallery: [],
+    gallery: [
+      { src: "/projects/racing/evo-00-g-track-1.jpg", alt: "TORCS race on g-track-1", caption: "Evo Racing Sim: TORCS on g-track-1, running headless in Docker on Apple Silicon and driven from Python over UDP.", ratio: "16 / 9", wide: true },
+      { src: "/projects/racing/evo-01-forza.jpg", alt: "TORCS race on the Forza track", caption: "Forza.", ratio: "16 / 9" },
+      { src: "/projects/racing/evo-02-a-speedway.jpg", alt: "TORCS race on A-Speedway", caption: "A-Speedway.", ratio: "16 / 9" },
+      { src: "/projects/racing/curriculum-heldout.png", alt: "Bar chart of held-out track progress, fixed vs random training", caption: "The generalization experiment: same GA, 150 generations. Trained on one fixed track (blue), the best driver finishes none of the held-out tracks. Trained on random tracks (orange), it finishes 9 of 10.", ratio: "1170 / 546", contain: true, wide: true },
+    ],
   },
   {
     slug: "tanayos",
