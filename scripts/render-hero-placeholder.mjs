@@ -27,9 +27,10 @@ const PALETTE = {
   dark: { lo: "#3d3830", mid: "#9a7c66", hi: "#f3ede2" },
 };
 
-// Pixels per scene unit in the image. ~1.5x a desktop frame, so it stays
-// reasonably crisp on a 2x screen while it is on screen.
-const R = Number(process.argv[2] ?? 380);
+// Pixels per scene unit in the image (optional CLI arg). Deliberately small
+// (~240x260, ~20 KB as WebP): it is upscaled and only on screen for the first
+// second or so, and a full-resolution still of 42k noisy dots is ~100 KB.
+const R = Number(process.argv[2] ?? 160);
 const FOV = 26;
 const TAN = Math.tan(((FOV / 2) * Math.PI) / 180);
 // The live camera distance is fullH / (2 tan pxPerUnit); fullH / pxPerUnit is
