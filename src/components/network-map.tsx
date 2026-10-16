@@ -477,7 +477,7 @@ function Detail({ node, onClose }: { node: NetNode; onClose: () => void }) {
       {project?.demo && (
         <span className="mt-4 inline-flex w-fit items-center gap-2 rounded-full bg-white/[0.07] px-3 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-[#ece8de]/80">
           <span className="size-1.5 rounded-full bg-[#ff6a2e]" />
-          Runs in your browser
+          {project.demo === "pantheon" ? "Public site tour" : "Runs in your browser"}
         </span>
       )}
       {body && <p className="mt-4 leading-relaxed text-[#ece8de]/70">{body}</p>}

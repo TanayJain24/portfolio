@@ -37,7 +37,7 @@ export const projects: Project[] = [
   {
     slug: "racing-generations",
     title: "Racing Generations",
-    summary: "Neural-network drivers that teach themselves to race — from a 2D sim to full 3D TORCS.",
+    summary: "Neural-network drivers that teach themselves to race, from crashing in generation 1 to a standing-start lap within 0.2 s of TORCS's fastest expert bot.",
     year: "2026",
     kind: "Personal",
     role: "Solo — research & engineering",
@@ -53,7 +53,7 @@ export const projects: Project[] = [
     demoNote: "Opens on a race recorded in TORCS and replayed in 3D: the best driver of five generations, from 1 to 912, racing as ghosts on g-track-1. Drag to orbit, or pick a car to follow. Switch to 2D for the real algorithm, ported from Python to TypeScript and evolving live in a Web Worker in your browser. Generation 1 crashes into everything; by generation 4 someone usually finishes a lap.",
     stats: [
       { label: "Held-out tracks finished", value: "90%" },
-      { label: "TORCS lap, gen 157", value: "46.9s" },
+      { label: "TORCS lap, gen 912", value: "44.77s" },
       { label: "Cars per generation", value: "100" },
     ],
     sections: [
@@ -82,7 +82,7 @@ export const projects: Project[] = [
         heading: "Going 3D",
         body: [
           "The successor, Evo Racing Sim, plugs the same evolution core into TORCS — a full 3D racing simulator — running in six Docker containers on Apple Silicon and talking to Python over UDP at about 110× real time. A generation of 100 full laps takes ~30 seconds.",
-          "Drivers get 19 rangefinders plus rpm and gear, control the gearbox themselves, and are scored on sector times. By generation 157 the evolved AI ran a 46.91s standing-start lap on g-track-1, beating TORCS's built-in berniw2 bot (50.41s) and within a tenth of berniw (46.82s). There's also a mode where you race a ghost of the best AI yourself.",
+          "Drivers get 19 rangefinders plus rpm and gear, control the gearbox themselves, and are scored on sector times. By generation 157 the evolved AI ran a 46.91s standing-start lap on g-track-1, beating TORCS's built-in berniw2 bot (50.41s) and within a tenth of berniw (46.82s). A later run kept going to generation 912, which laps g-track-1 in 44.77 s from a standing start: faster than three of TORCS's four expert bots and 0.19 s off the fastest, olethros (44.58 s). There's also a mode where you race a ghost of the best AI yourself.",
         ],
       },
       {
@@ -205,7 +205,7 @@ export const projects: Project[] = [
     kind: "Company",
     role: "Chief Technology Officer",
     tags: ["Company", "Web"],
-    stack: ["Next.js", "TypeScript", "Postgres", "Vercel"],
+    stack: ["Next.js", "TypeScript", "Supabase", "Redis (Upstash)", "Vercel"],
     featured: true,
     tint: "#3a2f22",
     links: { live: "https://pantheonprep.com" },
@@ -222,16 +222,17 @@ export const projects: Project[] = [
       {
         heading: "My role",
         body: [
-          "As CTO I lead the technical vision: the web platform that schools, coaches and students use, and the AI-powered learning tools we're building on top of it. It's a Next.js and TypeScript platform on Vercel with a hosted Postgres backend.",
+          "As CTO I lead a 5-person team building the edtech platform that schools, coaches and students use: Next.js and TypeScript on Vercel with a Supabase backend. It serves 12,000+ users across 50+ high schools.",
+          "I cut load times by combining each page's data into one request and splitting bundles; in load tests at 500 concurrent users, server responses stay under 30 ms. Every endpoint has Redis-backed rate limiting (Upstash), with role-based access and FERPA/COPPA privacy safeguards on top.",
           "The product itself is private, so this page sticks to what's public — visit pantheonprep.com to see it.",
         ],
       },
     ],
   },
   {
-    slug: "paper-trader",
-    title: "Paper Trader",
-    summary: "A backtesting lab built to catch itself overfitting — evolved strategies, strict train/test splits, lookahead audits.",
+    slug: "quantlab",
+    title: "QuantLab",
+    summary: "An algorithmic trading and backtesting platform for designing, testing and scoring stock-trading strategies on 16 years of market history.",
     year: "2026",
     kind: "Personal",
     role: "Solo",
@@ -243,14 +244,17 @@ export const projects: Project[] = [
     privateSource: true,
     sections: [
       {
-        heading: "The idea",
+        heading: "What it is",
         body: [
-          "Most backtests lie, usually by accident: they peek at future data or get tuned until they look good. This is a sandbox for comparing trading models on historical data with fake money, designed so it's hard to fool yourself.",
+          "A quantitative trading platform for designing, testing and evaluating algorithmic stock-trading strategies on historical market data.",
+          "The backtesting framework spans 16 years of market history and measures every strategy against a passive S&P 500 buy-and-hold benchmark.",
+          "Each strategy is scored on returns, volatility, maximum drawdown and risk-adjusted metrics, so profitability is always weighed against risk.",
         ],
       },
       {
-        heading: "How it works",
+        heading: "Keeping it honest",
         body: [
+          "Most backtests lie, usually by accident: they peek at future data or get tuned until they look good. QuantLab is built so it's hard to fool yourself.",
           "Strategy families evolve on 2020–2023 data only; 2024 onward is held out for testing. Finalists have to pass statistical gates — probability of backtest overfitting and a deflated Sharpe ratio — before they're compared against simply holding VOO.",
           "An audit script checks every model for lookahead bias and pricing errors, option pricing is calibrated against real quotes, and runs are pinned to be exactly reproducible. Each (starting cash, start date) pair is its own fresh simulation, since a small account can't take some trades at all.",
         ],
@@ -260,7 +264,7 @@ export const projects: Project[] = [
   {
     slug: "autonomous-motorsports",
     title: "Autonomous Motorsports",
-    summary: "Synthetic data and semantic segmentation for an autonomous race car.",
+    summary: "Synthetic data and semantic segmentation for Purdue's autonomous race car.",
     year: "2025",
     kind: "Research · Purdue VIP",
     role: "Undergraduate Researcher",
@@ -305,7 +309,7 @@ export const projects: Project[] = [
     title: "Solar Score",
     summary: "Predicts how well solar panels would work on a given house.",
     year: "2024",
-    kind: "Startup",
+    kind: "Project",
     role: "Back-end engineer",
     tags: ["Web"],
     stack: ["FastAPI", "Spring Boot", "AWS"],

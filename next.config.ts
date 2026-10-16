@@ -21,6 +21,10 @@ const nextConfig: NextConfig = {
   // The TanayOS demo is a static export with folder-style routes
   // (agents/index.html). Map extension-less URLs onto those files so reloads
   // and deep links inside the demo work.
+  // Paper Trader was renamed QuantLab; keep old links working.
+  async redirects() {
+    return [{ source: "/projects/paper-trader", destination: "/projects/quantlab", permanent: true }];
+  },
   async rewrites() {
     return [
       { source: "/demos/tanayos", destination: "/demos/tanayos/index.html" },

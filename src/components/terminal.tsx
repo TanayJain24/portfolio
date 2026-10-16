@@ -382,7 +382,6 @@ export function Terminal() {
                 ["Role", site.role],
                 ["School", `${education.school}, class of ${education.grad.replace(/^\D+/, "")}`],
                 ["Location", site.location],
-                ["Now", site.now],
                 ["Status", site.status],
                 ["Projects", `${projects.length} (${projects.filter((p) => p.demo).length} with demos)`],
                 ["Theme", resolvedTheme ?? "system"],

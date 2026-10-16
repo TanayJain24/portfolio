@@ -3,7 +3,7 @@
 export const site = {
   name: "Tanay Jain",
   role: "AI + CS at Purdue",
-  tagline: "I build software that learns, sees and ships — from evolved race-car drivers to underwater 3D vision.",
+  tagline: "Software engineer at the edge of AI and product. This summer I built AI video generation at Apple; on the side I evolve neural-net race drivers and build 3D vision for Purdue's underwater robot.",
   location: "West Lafayette, IN",
   timezone: "America/Indiana/Indianapolis",
   school: "Purdue University",
@@ -12,9 +12,8 @@ export const site = {
   resume: "/resume.pdf",
   github: "https://github.com/TanayJain24",
   status: "Looking for Summer 2027 internships",
-  // What you're working on right now — shows in the hero. Keep it current; it's
-  // the line that proves a human maintains this site.
-  now: "Teaching a neural net to shift gears in TORCS",
+  // The dotted path in the hero, oldest first. The last stop is left open.
+  journey: ["Boundary RSS", "R&D Venture Studio", "Apple SWE"],
   socials: [
     { label: "GitHub", href: "https://github.com/TanayJain24" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/tanay-jain27/" },
@@ -52,8 +51,9 @@ export const experience: Experience[] = [
     org: "Pantheon",
     place: "pantheonprep.com",
     points: [
-      "Lead the technical side of a company that runs debate, DECA, FBLA, Model UN, Science Olympiad and chess programs for K-12 schools.",
-      "Own the web platform end to end and the AI-powered learning tools built on it.",
+      "Led a 5-person team building an edtech platform (Next.js, Supabase, Vercel) used by 12,000+ users across 50+ high schools.",
+      "Cut load times by combining each page's data into one request and splitting bundles; under 30 ms server responses at 500 users in load tests.",
+      "Built Redis-backed rate limiting (Upstash) on every endpoint, plus role-based access and FERPA/COPPA privacy safeguards.",
     ],
   },
   {
@@ -101,7 +101,7 @@ export const education = {
 export const skills = {
   Languages: ["Python", "TypeScript", "Java", "C / C++", "C#", "SQL", "R", "MATLAB"],
   "AI & Data": ["PyTorch", "TensorFlow", "OpenCV", "scikit-learn", "NumPy", "pandas", "RAG", "Multi-agent systems"],
-  Systems: ["React", "Next.js", "Node", "FastAPI", "Spring Boot", "AWS", "Supabase", "Docker", "Unity"],
+  Systems: ["React", "Next.js", "Node", "FastAPI", "Spring Boot", "AWS", "Supabase", "Redis", "Docker", "Unity"],
 };
 
 // The About timeline: experience plus school, most recent first. Purdue sits
