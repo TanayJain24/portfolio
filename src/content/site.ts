@@ -103,3 +103,23 @@ export const skills = {
   "AI & Data": ["PyTorch", "TensorFlow", "OpenCV", "scikit-learn", "NumPy", "pandas", "RAG", "Multi-agent systems"],
   Systems: ["React", "Next.js", "Node", "FastAPI", "Spring Boot", "AWS", "Supabase", "Docker", "Unity"],
 };
+
+// The About timeline: experience plus school, most recent first. Purdue sits
+// with the other ongoing roles — it started alongside Pantheon and ROV.
+export type TimelineEntry = Experience & { kind: "work" | "education" };
+
+export const timeline: TimelineEntry[] = [
+  ...experience.slice(0, 3).map((e) => ({ ...e, kind: "work" as const })),
+  {
+    kind: "education",
+    period: "Class of 2028",
+    title: "B.S. AI & CS",
+    org: education.school,
+    place: site.location,
+    points: [
+      `${education.degree}, ${education.minor.replace("Minor", "minor")}. Graduating ${education.grad}.`,
+      `Coursework: ${education.coursework.join(", ")}.`,
+    ],
+  },
+  ...experience.slice(3).map((e) => ({ ...e, kind: "work" as const })),
+];
