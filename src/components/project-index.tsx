@@ -5,6 +5,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { demoLabel, type Project } from "@/content/projects";
 import { EASE } from "./reveal";
+import { SharedTitle } from "./shared-element";
 
 // A dense, scannable index (year · title · kind · stack) instead of yet another
 // card grid.
@@ -60,13 +61,16 @@ export function ProjectIndex({ projects, tags }: { projects: Project[]; tags: st
             >
               <Link
                 href={`/projects/${p.slug}`}
+                prefetch
                 className="group grid gap-1 py-6 md:grid-cols-[90px_1.4fr_1fr_1.2fr_24px] md:items-baseline md:gap-6"
               >
                 <span className="font-mono text-sm text-muted">{p.year.split(" ")[0]}</span>
                 <span>
-                  <span className="text-2xl font-medium tracking-tight transition-colors group-hover:text-accent sm:text-3xl">
-                    {p.title}
-                  </span>
+                  <SharedTitle slug={p.slug}>
+                    <span className="inline-block text-2xl font-medium tracking-tight transition-colors group-hover:text-accent sm:text-3xl">
+                      {p.title}
+                    </span>
+                  </SharedTitle>
                   {p.demo && <span className="label ml-3 align-middle text-accent">{demoLabel(p)}</span>}
                   <span className="mt-1 block text-muted md:hidden">{p.summary}</span>
                 </span>

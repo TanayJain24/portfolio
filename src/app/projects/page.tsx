@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
 import { allTags, projects } from "@/content/projects";
+import { site } from "@/content/site";
 import { ProjectIndex } from "@/components/project-index";
 import { Reveal } from "@/components/reveal";
 
+const description = "Everything I've built — AI, computer vision, simulation and the web.";
+
 export const metadata: Metadata = {
   title: "Projects",
-  description: "Everything I've built — AI, computer vision, simulation and the web.",
+  description,
+  alternates: { canonical: "/projects" },
+  openGraph: { type: "website", siteName: site.name, url: "/projects", title: `Projects — ${site.name}`, description },
+  twitter: { card: "summary_large_image", title: `Projects — ${site.name}`, description },
 };
 
 export default function ProjectsPage() {

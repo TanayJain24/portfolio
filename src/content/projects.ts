@@ -18,6 +18,10 @@ export type Project = {
   stack: string[];
   featured?: boolean;
   tint: string; // each project gets its own color
+  // Optional accent for the project page (selection, links, labels). Any
+  // color works: the page adjusts its lightness for AA contrast in both
+  // themes. Without it the accent is derived from `tint`.
+  theme?: { accent?: string };
   links: { live?: string; github?: string; video?: string };
   privateSource?: boolean; // repo is private — show "source on request"
   cover?: string;
@@ -41,6 +45,7 @@ export const projects: Project[] = [
     stack: ["Python", "NumPy", "TORCS", "Docker", "TypeScript"],
     featured: true,
     tint: "#24362b",
+    theme: { accent: "#2e9e5b" },
     links: {},
     privateSource: true,
     cover: "/projects/racing/evo-00-g-track-1.jpg",
@@ -106,6 +111,7 @@ export const projects: Project[] = [
     stack: ["Next.js", "FastAPI", "Ollama", "Claude Code", "SQLite", "WebSockets"],
     featured: true,
     tint: "#2b2838",
+    theme: { accent: "#7b6cf6" },
     links: {},
     privateSource: true,
     cover: "/projects/tanayos/dashboard.jpg",
@@ -154,6 +160,7 @@ export const projects: Project[] = [
     stack: ["Python", "OpenCV", "Open3D", "MiDaS", "COLMAP", "React Three Fiber"],
     featured: true,
     tint: "#1f2b35",
+    theme: { accent: "#2a86c9" },
     links: { github: "https://github.com/purduerov/X18-CV" },
     cover: "/projects/rov/pvc-depth-map.jpg",
     demo: "rov",
@@ -231,6 +238,7 @@ export const projects: Project[] = [
     tags: ["AI", "Simulation"],
     stack: ["Python", "pandas", "NumPy", "SciPy"],
     tint: "#2c3326",
+    theme: { accent: "#6a9a2e" },
     links: {},
     privateSource: true,
     sections: [
@@ -259,6 +267,7 @@ export const projects: Project[] = [
     tags: ["Computer Vision", "Research"],
     stack: ["PyTorch", "TwinLiteNetPlus", "OpenCV"],
     tint: "#33262a",
+    theme: { accent: "#d4364f" },
     links: {},
     sections: [
       {
@@ -279,6 +288,7 @@ export const projects: Project[] = [
     tags: ["AI", "Research"],
     stack: ["PyTorch", "Python"],
     tint: "#26303a",
+    theme: { accent: "#1f9e93" },
     links: {},
     stats: [{ label: "KS similarity", value: "91%" }],
     sections: [
@@ -300,6 +310,7 @@ export const projects: Project[] = [
     tags: ["Web"],
     stack: ["FastAPI", "Spring Boot", "AWS"],
     tint: "#3a3322",
+    theme: { accent: "#e0a21a" },
     links: {},
     sections: [
       {
