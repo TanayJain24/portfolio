@@ -262,9 +262,10 @@ export function NetworkMap() {
                     strokeLinecap="round"
                     className="transition-[stroke,stroke-width] duration-300"
                     filter={lit || firing ? "url(#nm-glow)" : undefined}
-                    initial={reduce ? false : { pathLength: 0 }}
+                    // same first frame on server and client (reduce is unknown until hydration)
+                    initial={{ pathLength: 0 }}
                     animate={{ pathLength: intro || reduce ? 1 : 0 }}
-                    transition={{ duration: 0.9, delay: 0.25 + fromL * 0.22, ease: EASE }}
+                    transition={reduce ? { duration: 0 } : { duration: 0.9, delay: 0.25 + fromL * 0.22, ease: EASE }}
                   />
                   {firing && (
                     <g key={`${phase.dir}-${phase.layer}`} filter="url(#nm-glow)">
@@ -353,9 +354,9 @@ export function NetworkMap() {
                   {/* generous invisible hit area */}
                   <circle cx={p.x} cy={p.y} r={p.r + 14} fill="transparent" />
                   <motion.g
-                    initial={reduce ? false : { opacity: 0 }}
+                    initial={{ opacity: 0 }}
                     animate={{ opacity: intro || reduce ? 1 : 0 }}
-                    transition={{ duration: 0.6, delay: intro ? 0.15 + layer * 0.22 : 0, ease: EASE }}
+                    transition={reduce ? { duration: 0 } : { duration: 0.6, delay: intro ? 0.15 + layer * 0.22 : 0, ease: EASE }}
                   >
                     <circle
                       cx={p.x}
@@ -476,7 +477,7 @@ function Detail({ node, onClose }: { node: NetNode; onClose: () => void }) {
       {project?.demo && (
         <span className="mt-4 inline-flex w-fit items-center gap-2 rounded-full bg-white/[0.07] px-3 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-[#ece8de]/80">
           <span className="size-1.5 rounded-full bg-[#ff6a2e]" />
-          Runs in your browser
+          {project.demo === "pantheon" ? "Public site tour" : "Runs in your browser"}
         </span>
       )}
       {body && <p className="mt-4 leading-relaxed text-[#ece8de]/70">{body}</p>}

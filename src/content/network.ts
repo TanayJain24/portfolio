@@ -60,17 +60,17 @@ export const network: NetNode[] = [
   },
 
   // Experience
-  { id: "apple", label: "Apple", layer: "experience", weight: 1.25, org: "Apple", to: ["tanayos", "paper-trader"] },
+  { id: "apple", label: "Apple", layer: "experience", weight: 1.25, org: "Apple", to: ["tanayos", "quantlab"] },
   { id: "pantheon", label: "Pantheon", layer: "experience", weight: 1.1, org: "Pantheon", project: "pantheon", to: ["tanayos", "solar-score"] },
   { id: "rov-club", label: "IEEE ROV", layer: "experience", weight: 1.1, org: "Purdue IEEE ROV", to: ["rov-3d-vision", "autonomous-motorsports", "racing-generations"] },
-  { id: "studio", label: "R&D Venture Studio", layer: "experience", org: "R&D Venture Studio", to: ["paper-trader", "solar-score", "tanayos"] },
+  { id: "studio", label: "R&D Venture Studio", layer: "experience", org: "R&D Venture Studio", to: ["quantlab", "solar-score", "tanayos"] },
   { id: "boundary", label: "Boundary RSS", layer: "experience", org: "Boundary RSS", to: ["engine-data-gan", "racing-generations", "rov-3d-vision"] },
 
   // Projects
   { id: "racing-generations", label: "Racing Generations", layer: "project", weight: 1.2, project: "racing-generations", to: ["sim", "ml"] },
   { id: "tanayos", label: "TanayOS", layer: "project", weight: 1.15, project: "tanayos", to: ["systems", "ml"] },
   { id: "rov-3d-vision", label: "ROV Vision", layer: "project", weight: 1.15, project: "rov-3d-vision", to: ["ml", "sim"] },
-  { id: "paper-trader", label: "Paper Trader", layer: "project", weight: 0.85, project: "paper-trader", to: ["systems"] },
+  { id: "quantlab", label: "QuantLab", layer: "project", weight: 0.85, project: "quantlab", to: ["systems"] },
   { id: "autonomous-motorsports", label: "Autonomous Motorsports", layer: "project", weight: 0.85, project: "autonomous-motorsports", to: ["sim", "ml"] },
   { id: "engine-data-gan", label: "Engine Data GAN", layer: "project", weight: 0.85, project: "engine-data-gan", to: ["ml", "sim"] },
   { id: "solar-score", label: "Solar Score", layer: "project", weight: 0.85, project: "solar-score", to: ["ml", "systems"] },

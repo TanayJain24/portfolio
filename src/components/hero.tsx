@@ -31,6 +31,25 @@ function Letters({ text, delay = 0 }: { text: string; delay?: number }) {
   );
 }
 
+// Boundary RSS ··· R&D Venture Studio ··· Apple SWE ··· next?
+function Journey({ className = "" }: { className?: string }) {
+  const stops = site.journey;
+  return (
+    <ol className={`label flex flex-wrap items-center gap-x-2 gap-y-1 ${className}`} aria-label="Where I've worked so far">
+      {stops.map((stop, i) => (
+        <li key={stop} className="flex items-center gap-2">
+          <span className={i === stops.length - 1 ? "text-fg" : "text-faint"}>{stop}</span>
+          <span aria-hidden className="w-5 border-t border-dotted border-faint sm:w-8" />
+        </li>
+      ))}
+      <li className="flex items-center gap-1.5 text-accent">
+        next?
+        <span className="inline-block size-1.5 animate-pulse rounded-full bg-accent" aria-hidden />
+      </li>
+    </ol>
+  );
+}
+
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
@@ -90,9 +109,7 @@ export function Hero() {
               </span>
               {site.status}
             </span>
-            <span className="label hidden md:block">
-              <span className="text-faint">Now —</span> {site.now}
-            </span>
+            <Journey className="order-last w-full md:order-none md:w-auto" />
             <span className="label">
               {site.location} · <LocalTime timeZone={site.timezone} />
             </span>

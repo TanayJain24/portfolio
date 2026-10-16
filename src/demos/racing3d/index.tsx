@@ -10,7 +10,8 @@
  * (distFromStart, trackPos) and its angle to the track axis, never x/y/z, so poses are put
  * back on the track's centre line, elevation and banking rebuilt from the TORCS track file —
  * the same mapping Evo Racing Sim's own dashboard uses (simulation/track_geometry.py).
- * Data: /public/demos/racing3d/replay.json (10 Hz, interpolated here).
+ * Data: /public/demos/racing3d/replay.json (10 Hz, interpolated here). The same race also logged
+ * what every car's network saw and did (brain.ts), which drives the rays and the Brain panel.
  */
 
 import {
@@ -28,8 +29,20 @@ import type { LineSegments2 } from "three-stdlib";
 import { cubicBezier } from "motion/react";
 import * as THREE from "three";
 import { EASE } from "@/components/reveal";
+import {
+  brainSize,
+  brainState,
+  drawBrain,
+  N_RAYS,
+  prepareBrain,
+  type Brain,
+  type BrainCanvas,
+  type BrainView,
+  type RawBrain,
+} from "./brain";
 
 const DATA_URL = "/demos/racing3d/replay.json";
+const BRAIN_URL = "/demos/racing3d/brain.json";
 const ACCENT = "#ff6a2e";
 const BG = "#24362b"; // the project's tint, same as the 2D demo
 const PAPER = ["#f6f3ec", "#d2ccc0", "#a7a296", "#7c786f"]; // other cars, newest generation first
@@ -88,7 +101,7 @@ type Car = {
   gen: number;
   crashed: boolean;
   lap: number | null;
-  end: number; // race time the run ended (finish or crash)
+  end: number; // replay time of the last tick the network drove (SCR's own clock runs ~1 s ahead)
   dist: number; // metres raced when it ended
   color: string;
   s: Float32Array; // unwrapped distance along the track (m)
@@ -237,6 +250,8 @@ type Control = {
   dragging: boolean;
   reduced: boolean;
   rays: boolean;
+  brain: boolean;
+  shift: { x: number; y: number }; // px to move the picture by, so the Brain panel doesn't cover the car
 };
 
 const HOLD = 1.5; // s to keep watching a car after its run ends
@@ -485,38 +500,21 @@ function Cars({
  * ------------------------------------------------------------------------- */
 
 // Evo Racing Sim's SensorConfig: SCR track-edge rangefinders, degrees from the car's heading,
-// swept clockwise from its left (-90) to its right (+90), 200 m max. The replay doesn't log the
-// readings, so they're re-measured here the same way TORCS does: distance from the car to the
-// track's edges along each ray.
+// swept clockwise from its left (-90) to its right (+90), 200 m max. Each ray's length is the
+// reading TORCS gave the network on that tick, as recorded (none when the car is off the road);
+// only the direction and the height of the far end are worked out here.
 const RAY_DEG = [-90, -75, -60, -45, -30, -20, -15, -10, -5, 0, 5, 10, 15, 20, 30, 45, 60, 75, 90];
-const RAY_RANGE = 200;
 const RAY_LIFT = 0.7; // sensor height above the road
 const _rayPose = newPose();
 const _near = new THREE.Color(ACCENT);
 const _far = new THREE.Color("#f6f3ec");
 const _c = new THREE.Color();
 const _m = new THREE.Matrix4();
+const _hidden = new THREE.Matrix4().makeScale(0, 0, 0);
 
-function Rays({ R, ctlRef }: { R: Replay; ctlRef: RefObject<Control> }) {
+function Rays({ R, B, ctlRef }: { R: Replay; B: Brain; ctlRef: RefObject<Control> }) {
   const T = R.track;
   const n = RAY_DEG.length;
-  // both track edges as 2D polylines (maths coordinates) plus their height
-  const edges = useMemo(() => {
-    const e = { lx: new Float32Array(T.n), ly: new Float32Array(T.n), lz: new Float32Array(T.n), rx: new Float32Array(T.n), ry: new Float32Array(T.n), rz: new Float32Array(T.n) };
-    const w = T.halfWidth;
-    for (let i = 0; i < T.n; i++) {
-      const nx = -Math.sin(T.heading[i]);
-      const ny = Math.cos(T.heading[i]);
-      const dz = w * Math.tan(T.bank[i]);
-      e.lx[i] = T.x[i] + nx * w;
-      e.ly[i] = T.y[i] + ny * w;
-      e.lz[i] = T.z[i] + dz;
-      e.rx[i] = T.x[i] - nx * w;
-      e.ry[i] = T.y[i] - ny * w;
-      e.rz[i] = T.z[i] - dz;
-    }
-    return e;
-  }, [T]);
   const init = useMemo(
     () => ({
       points: Array.from({ length: n * 2 }, () => [0, 0, 0] as [number, number, number]),
@@ -526,6 +524,7 @@ function Rays({ R, ctlRef }: { R: Replay; ctlRef: RefObject<Control> }) {
   );
   const pos = useMemo(() => new Float32Array(n * 6), [n]);
   const col = useMemo(() => new Float32Array(n * 6), [n]);
+  const st = useMemo(() => new Float32Array(B.width), [B]);
   const group = useRef<THREE.Group>(null);
   const line = useRef<LineSegments2>(null);
   const dots = useRef<THREE.InstancedMesh>(null);
@@ -535,51 +534,45 @@ function Rays({ R, ctlRef }: { R: Replay; ctlRef: RefObject<Control> }) {
     const car = R.cars[c.follow];
     const g = group.current;
     if (!g) return;
-    // only while the network is driving, and only when the car is on the road (TORCS reports
-    // no readings off it)
-    g.visible = c.rays && c.t < car.end;
+    const bc = B.cars[c.follow];
+    // only while the network is driving
+    g.visible = c.rays && c.t * R.hz <= bc.end;
     if (!g.visible) return;
     carPose(R, car, c.t, _rayPose);
+    brainState(B, bc, c.t * R.hz, st);
     const ox = _rayPose.pos.x;
     const oy = -_rayPose.pos.z;
     const oz = _rayPose.pos.y + RAY_LIFT;
     const i0 = Math.floor((((_rayPose.s % T.length) + T.length) % T.length) / T.ds) % T.n;
+    const d = dots.current;
     for (let k = 0; k < n; k++) {
+      const len = st[k];
+      if (len < 0 || k >= N_RAYS) {
+        pos.fill(0, k * 6, k * 6 + 6);
+        d?.setMatrixAt(k, _hidden);
+        continue;
+      }
       const ang = _rayPose.yaw - THREE.MathUtils.degToRad(RAY_DEG[k]);
-      const dx = Math.cos(ang);
-      const dy = Math.sin(ang);
-      let best = RAY_RANGE;
-      let hz = NaN;
-      // the stretch of road a 200 m ray can reach: just behind the car to ~210 m ahead
-      for (let side = 0; side < 2; side++) {
-        const ex = side ? edges.rx : edges.lx;
-        const ey = side ? edges.ry : edges.ly;
-        const ez = side ? edges.rz : edges.lz;
-        for (let m = -5; m < 106; m++) {
-          const a = (i0 + m + T.n) % T.n;
-          const b = (a + 1) % T.n;
-          const sx = ex[b] - ex[a];
-          const sy = ey[b] - ey[a];
-          const den = dx * sy - dy * sx;
-          if (Math.abs(den) < 1e-9) continue;
-          const qx = ex[a] - ox;
-          const qy = ey[a] - oy;
-          const t = (qx * sy - qy * sx) / den; // along the ray
-          const u = (qx * dy - qy * dx) / den; // along the edge segment
-          if (t > 0 && t < best && u >= 0 && u <= 1) {
-            best = t;
-            hz = ez[a] + (ez[b] - ez[a]) * u;
-          }
+      const hx = ox + Math.cos(ang) * len;
+      const hy = oy + Math.sin(ang) * len;
+      // the far end sits on the road edge: take its height from the nearest centre-line sample
+      // (the stretch a 200 m ray can reach, just behind the car to ~210 m ahead)
+      let bj = i0;
+      let bd = Infinity;
+      for (let m = -5; m < 106; m++) {
+        const j = (i0 + m + T.n) % T.n;
+        const dd = (T.x[j] - hx) ** 2 + (T.y[j] - hy) ** 2;
+        if (dd < bd) {
+          bd = dd;
+          bj = j;
         }
       }
-      const hx = ox + dx * best;
-      const hy = oy + dy * best;
-      const z = Number.isNaN(hz) ? oz : hz + 0.15;
+      const u = -(hx - T.x[bj]) * Math.sin(T.heading[bj]) + (hy - T.y[bj]) * Math.cos(T.heading[bj]);
+      const z = T.z[bj] + Math.max(-T.halfWidth, Math.min(T.halfWidth, u)) * Math.tan(T.bank[bj]) + 0.15;
       pos.set([ox, oz, -oy, hx, z, -hy], k * 6);
       // close edges glow in the accent, open road fades to paper
-      _c.copy(_near).lerp(_far, Math.min(best / 60, 1) ** 0.6);
+      _c.copy(_near).lerp(_far, Math.min(len / 60, 1) ** 0.6);
       col.set([_c.r * 0.55, _c.g * 0.55, _c.b * 0.55, _c.r, _c.g, _c.b], k * 6);
-      const d = dots.current;
       if (d) {
         _m.makeTranslation(hx, z, -hy);
         d.setMatrixAt(k, _m);
@@ -588,7 +581,6 @@ function Rays({ R, ctlRef }: { R: Replay; ctlRef: RefObject<Control> }) {
     }
     line.current?.geometry.setPositions(pos);
     line.current?.geometry.setColors(col);
-    const d = dots.current;
     if (d) {
       d.instanceMatrix.needsUpdate = true;
       if (d.instanceColor) d.instanceColor.needsUpdate = true;
@@ -632,8 +624,11 @@ function Rig({
   fadeRef: RefObject<HTMLDivElement | null>;
 }) {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
-  const aspect = useThree((s) => s.size.width / Math.max(s.size.height, 1));
+  const size = useThree((s) => s.size);
+  const aspect = size.width / Math.max(size.height, 1);
   const st = useRef({
+    sx: 0,
+    sy: 0,
     yaw: 0,
     started: false,
     clock: 0,
@@ -714,6 +709,48 @@ function Rig({
     }
     camera.lookAt(s.tgt);
     camera.updateMatrixWorld();
+
+    // with the Brain panel open, slide the picture into the space it leaves free
+    const k = 1 - Math.exp(-dt * (c.reduced ? 30 : 5));
+    s.sx += (c.shift.x - s.sx) * k;
+    s.sy += (c.shift.y - s.sy) * k;
+    if (Math.abs(s.sx) + Math.abs(s.sy) > 0.5) {
+      camera.setViewOffset(size.width, size.height, s.sx, s.sy, size.width, size.height);
+    } else if (camera.view?.enabled) {
+      camera.clearViewOffset();
+    }
+  });
+  return null;
+}
+
+/** Draws the followed car's network into the Brain panel's canvas, in step with the scene. */
+function BrainDraw({
+  R,
+  B,
+  ctlRef,
+  canvasRef,
+  sizeRef,
+  view,
+}: {
+  R: Replay;
+  B: Brain;
+  ctlRef: RefObject<Control>;
+  canvasRef: RefObject<HTMLCanvasElement | null>;
+  sizeRef: RefObject<BrainCanvas>;
+  view: BrainView;
+}) {
+  const st = useMemo(() => new Float32Array(B.width), [B]);
+  useFrame(() => {
+    const c = ctlRef.current;
+    const ctx = c.brain ? canvasRef.current?.getContext("2d") : null;
+    if (!ctx) return;
+    const car = R.cars[c.follow];
+    const bc = B.cars[c.follow];
+    // once the run is over, hold its last state, dimmed
+    const f = Math.min(c.t * R.hz, bc.end);
+    brainState(B, bc, f, st);
+    const gear = car.g[Math.min(Math.round(f), car.g.length - 1)];
+    drawBrain(ctx, sizeRef.current, view, B, bc, st, gear, c.t * R.hz > bc.end);
   });
   return null;
 }
@@ -730,19 +767,31 @@ type Hud = {
   gear: number;
   view: View;
   rays: boolean;
+  brain: boolean;
 };
 
 const fmt = (v: number) => `${v.toFixed(2)}s`;
+const COMPACT_TOP = 112; // px: the top readout on phones ends about here
+const COMPACT_BOTTOM = 52; // the compact Brain panel sits above the camera buttons
 
 export default function RacingReplay3D() {
   const rootRef = useRef<HTMLDivElement>(null);
   const fadeRef = useRef<HTMLDivElement>(null);
   const labelsRef = useRef<(HTMLDivElement | null)[]>([]);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const brainCanvasRef = useRef<HTMLCanvasElement>(null);
+  const brainSizeRef = useRef<BrainCanvas>({ w: 1, h: 1, dpr: 1 });
   const [replay, setReplay] = useState<Replay | null>(null);
+  const [brain, setBrain] = useState<Brain | null>(null);
   const [failed, setFailed] = useState(false);
   const [active, setActive] = useState(true);
+  const [box, setBox] = useState({ w: 0, h: 0 });
   const [reduced] = useState(
     () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
+  );
+  // the network panel starts open on desktop; on phones it's an overlay you open
+  const [brainDefault] = useState(
+    () => typeof window !== "undefined" && !!window.matchMedia?.("(min-width: 1024px)").matches,
   );
   const ctlRef = useRef<Control>({
     t: 0,
@@ -754,13 +803,25 @@ export default function RacingReplay3D() {
     dragging: false,
     reduced,
     rays: true,
+    brain: brainDefault,
+    shift: { x: 0, y: 0 },
   });
-  const [hud, setHud] = useState<Hud>({ t: 0, follow: 0, pinned: false, speed: 0, gear: 0, view: reduced ? "overview" : "follow", rays: true });
+  const [hud, setHud] = useState<Hud>({
+    t: 0,
+    follow: 0,
+    pinned: false,
+    speed: 0,
+    gear: 0,
+    view: reduced ? "overview" : "follow",
+    rays: true,
+    brain: brainDefault,
+  });
 
   useEffect(() => {
     let disposed = false;
-    fetch(DATA_URL)
-      .then((r) => (r.ok ? (r.json() as Promise<Raw>) : Promise.reject(new Error(String(r.status)))))
+    const json = <T,>(url: string) =>
+      fetch(url).then((r) => (r.ok ? (r.json() as Promise<T>) : Promise.reject(new Error(String(r.status)))));
+    json<Raw>(DATA_URL)
       .then((raw) => {
         if (disposed) return;
         const R = prepare(raw);
@@ -768,10 +829,54 @@ export default function RacingReplay3D() {
         setReplay(R);
       })
       .catch(() => !disposed && setFailed(true));
+    // the network log is optional: without it the replay still plays, minus rays and panel
+    json<RawBrain>(BRAIN_URL)
+      .then((raw) => !disposed && setBrain(prepareBrain(raw)))
+      .catch(() => {});
     return () => {
       disposed = true;
     };
   }, []);
+
+  // the panel's layout follows the demo's size: a column beside the car, or a strip under it
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => {
+      const r = e.contentRect;
+      setBox((b) => (b.w === Math.round(r.width) && b.h === Math.round(r.height) ? b : { w: Math.round(r.width), h: Math.round(r.height) }));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const brainView: BrainView = box.w >= 600 && box.h >= 580 ? "wide" : "compact";
+  const canvasSize = brainSize(brainView, box.w - 44);
+  const brainOpen = !!brain && hud.brain;
+  const compactOpen = brainOpen && brainView === "compact";
+
+  // size the panel's canvas, and move the 3D picture out from under the panel
+  useEffect(() => {
+    const c = ctlRef.current;
+    const cv = brainCanvasRef.current;
+    const root = rootRef.current;
+    const panel = panelRef.current;
+    if (!brainOpen || !cv || !root || !panel) {
+      c.shift = { x: 0, y: 0 };
+      return;
+    }
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(canvasSize.w * dpr);
+    cv.height = Math.round(canvasSize.h * dpr);
+    brainSizeRef.current = { w: canvasSize.w, h: canvasSize.h, dpr };
+    const r = root.getBoundingClientRect();
+    const q = panel.getBoundingClientRect();
+    if (brainView === "wide") {
+      c.shift = { x: (r.width - (q.left - r.left)) / 2, y: 0 };
+    } else {
+      const free = (COMPACT_TOP + (q.top - r.top)) / 2;
+      c.shift = { x: 0, y: Math.max(r.height / 2 - free, 0) };
+    }
+  }, [brainOpen, brainView, canvasSize.w, canvasSize.h, box, replay]);
 
   // render only while on screen and the tab is visible
   useEffect(() => {
@@ -809,6 +914,7 @@ export default function RacingReplay3D() {
         gear: pose.gear,
         view: c.view,
         rays: c.rays,
+        brain: c.brain,
       });
     }, 120);
     return () => window.clearInterval(id);
@@ -847,6 +953,11 @@ export default function RacingReplay3D() {
     const c = ctlRef.current;
     c.rays = !c.rays;
     setHud((h) => ({ ...h, rays: c.rays }));
+  };
+  const toggleBrain = () => {
+    const c = ctlRef.current;
+    c.brain = !c.brain;
+    setHud((h) => ({ ...h, brain: c.brain }));
   };
   const pick = (i: number) => {
     const c = ctlRef.current;
@@ -893,7 +1004,17 @@ export default function RacingReplay3D() {
           <TrackModel T={replay.track} />
           <Rig R={replay} ctlRef={ctlRef} fadeRef={fadeRef} />
           <Cars R={replay} ctlRef={ctlRef} labelsRef={labelsRef} />
-          <Rays R={replay} ctlRef={ctlRef} />
+          {brain && <Rays R={replay} B={brain} ctlRef={ctlRef} />}
+          {brain && (
+            <BrainDraw
+              R={replay}
+              B={brain}
+              ctlRef={ctlRef}
+              canvasRef={brainCanvasRef}
+              sizeRef={brainSizeRef}
+              view={brainView}
+            />
+          )}
         </Canvas>
       )}
       {replay && (
@@ -930,9 +1051,37 @@ export default function RacingReplay3D() {
             <Stat label="Gear" value={hud.gear > 0 ? String(hud.gear) : "N"} className="max-[380px]:hidden" />
           </div>
 
+          {/* the followed car's network: a column on the right, or a strip above the buttons */}
+          {brainOpen && (
+            <div
+              ref={panelRef}
+              className={`pointer-events-none absolute rounded-xl border border-white/10 bg-black/35 font-mono text-[10px] uppercase tracking-wider backdrop-blur-md ${
+                brainView === "wide" ? "right-4 top-16 p-3" : "inset-x-3 p-2.5"
+              }`}
+              style={brainView === "wide" ? undefined : { bottom: COMPACT_BOTTOM }}
+              aria-label={`Neural network of generation ${followed.gen}, live`}
+              role="img"
+            >
+              <div className="mb-2 flex items-baseline justify-between gap-3 whitespace-nowrap">
+                <span className="text-white/45">
+                  Network · <span className={followed.color === ACCENT ? "text-[#ff6a2e]" : "text-white"}>Gen {followed.gen}</span>
+                </span>
+                <span className="text-white/45">
+                  {hud.t * replay.hz > brain.cars[hud.follow].end ? (followed.crashed ? "Off track · last state" : "Finished · last state") : "25 → 16 → 16 → 4"}
+                </span>
+              </div>
+              <canvas ref={brainCanvasRef} className="block" style={{ width: canvasSize.w, height: canvasSize.h }} />
+              {brainView === "wide" && (
+                <div className="mt-2 text-white/45">
+                  Edges: weight × input · <span className="text-[#ff6a2e]">+</span> <span className="text-[#f6f3ec]">−</span>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* bottom: the five drivers, camera */}
           <div className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-3 sm:inset-x-4 sm:bottom-4">
-            <div className="font-mono text-[10px] uppercase tracking-wider">
+            <div className={`font-mono text-[10px] uppercase tracking-wider ${compactOpen ? "hidden" : ""}`}>
               <div className="mb-1.5 text-white/45 max-sm:hidden">
                 Best of {replay.population} cars, from {replay.generations} generations
               </div>
@@ -970,23 +1119,32 @@ export default function RacingReplay3D() {
                   })}
               </ul>
             </div>
-            <div className="flex flex-col items-end gap-2 font-mono text-[10px] uppercase tracking-wider">
+            <div className="ml-auto flex flex-col items-end gap-2 font-mono text-[10px] uppercase tracking-wider">
               <span className="text-right text-white/45 max-sm:hidden">
                 Recorded in TORCS · {replay.track.name} · {(replay.track.length / 1000).toFixed(2)} km
                 <br />
                 {hud.pinned ? "Following your pick" : "Camera follows the best car still racing"} · drag to orbit
-                {hud.rays && (
+                {(hud.rays || brainOpen) && (
                   <>
                     <br />
-                    Lines: the 19 rangefinders its network sees
+                    {hud.rays && brainOpen
+                      ? "Rays and panel: what its network read and did, as logged"
+                      : hud.rays
+                        ? "Lines: the 19 rangefinder readings its network got"
+                        : "Panel: its network, tick by tick, as logged"}
                   </>
                 )}
               </span>
-              <div className="flex gap-1.5">
-                <div className="flex rounded-md border border-white/15 bg-black/20 backdrop-blur-sm" role="group" aria-label="Sensors">
+              <div className={`flex gap-1.5 ${compactOpen ? "" : "max-sm:flex-col max-sm:items-end"}`}>
+                <div className="flex rounded-md border border-white/15 bg-black/20 backdrop-blur-sm" role="group" aria-label="Overlays">
                   <Seg active={hud.rays} onClick={toggleRays}>
                     Rays
                   </Seg>
+                  {brain && (
+                    <Seg active={hud.brain} onClick={toggleBrain}>
+                      Brain
+                    </Seg>
+                  )}
                 </div>
                 <div className="flex rounded-md border border-white/15 bg-black/20 backdrop-blur-sm" role="group" aria-label="Camera">
                   <Seg active={hud.view === "follow"} onClick={() => setView("follow")}>
