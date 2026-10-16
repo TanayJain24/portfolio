@@ -5,6 +5,7 @@ import { site } from "@/content/site";
 import { Providers } from "@/components/providers";
 import { Nav } from "@/components/nav";
 import { CommandMenu } from "@/components/command-menu";
+import { Terminal } from "@/components/terminal";
 import { Footer } from "@/components/footer";
 import "./globals.css";
 
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Providers>
           <Nav />
           <CommandMenu />
+          <Terminal />
           <main>{children}</main>
           <Footer />
         </Providers>
