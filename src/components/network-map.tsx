@@ -262,9 +262,10 @@ export function NetworkMap() {
                     strokeLinecap="round"
                     className="transition-[stroke,stroke-width] duration-300"
                     filter={lit || firing ? "url(#nm-glow)" : undefined}
-                    initial={reduce ? false : { pathLength: 0 }}
+                    // same first frame on server and client (reduce is unknown until hydration)
+                    initial={{ pathLength: 0 }}
                     animate={{ pathLength: intro || reduce ? 1 : 0 }}
-                    transition={{ duration: 0.9, delay: 0.25 + fromL * 0.22, ease: EASE }}
+                    transition={reduce ? { duration: 0 } : { duration: 0.9, delay: 0.25 + fromL * 0.22, ease: EASE }}
                   />
                   {firing && (
                     <g key={`${phase.dir}-${phase.layer}`} filter="url(#nm-glow)">
@@ -353,9 +354,9 @@ export function NetworkMap() {
                   {/* generous invisible hit area */}
                   <circle cx={p.x} cy={p.y} r={p.r + 14} fill="transparent" />
                   <motion.g
-                    initial={reduce ? false : { opacity: 0 }}
+                    initial={{ opacity: 0 }}
                     animate={{ opacity: intro || reduce ? 1 : 0 }}
-                    transition={{ duration: 0.6, delay: intro ? 0.15 + layer * 0.22 : 0, ease: EASE }}
+                    transition={reduce ? { duration: 0 } : { duration: 0.6, delay: intro ? 0.15 + layer * 0.22 : 0, ease: EASE }}
                   >
                     <circle
                       cx={p.x}
