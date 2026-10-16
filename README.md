@@ -1,4 +1,4 @@
-# tanay-jain.com
+# etanayjain.com
 
 My portfolio. Next.js 16 (App Router, Cache Components) · Tailwind v4 · Motion · Lenis · React Three Fiber.
 
@@ -36,4 +36,4 @@ Interactive demos live in `src/demos/<id>/` and are loaded client-only (code-spl
 
 1. Push to a GitHub repo (can stay private) and import it on vercel.com — no config needed.
 2. Buy the domain (Cloudflare Registrar or Porkbun), add it in Vercel → Project → Domains, and set the DNS records Vercel shows.
-3. Update `site.url` in `src/content/site.ts` if the domain differs from `tanay-jain.com`.
+3. Update `site.url` in `src/content/site.ts` if the domain differs from `etanayjain.com`.
