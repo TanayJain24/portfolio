@@ -286,6 +286,7 @@ export const projects: Project[] = [
     tint: "#33262a",
     theme: { accent: "#d4364f" },
     links: {},
+    cover: "/projects/autonomous/kart-start-line.jpg",
     sections: [
       {
         heading: "What I did",
