@@ -1,11 +1,13 @@
 import Image from "next/image";
-import { education, experience, site, skills } from "@/content/site";
+import { education, site, skills, timeline } from "@/content/site";
 import { featuredProjects, projects } from "@/content/projects";
 import { Hero } from "@/components/hero";
 import { NetworkMap } from "@/components/network-map";
 import { WorkSplit } from "@/components/work/work-split";
 import { Reveal } from "@/components/reveal";
 import { CopyEmail } from "@/components/copy-email";
+import { Timeline } from "@/components/timeline";
+import { Contributions } from "@/components/contributions";
 
 export default function Home() {
   return (
@@ -80,30 +82,18 @@ export default function Home() {
 
             <div id="experience" className="mt-20 scroll-mt-28">
               <Reveal>
-                <h3 className="label">Experience</h3>
+                <h3 className="label">Experience &amp; education</h3>
               </Reveal>
-              <ol className="mt-4">
-                {experience.map((e) => (
-                  <li key={e.org} className="border-t border-line">
-                    <Reveal className="grid gap-3 py-8 sm:grid-cols-[150px_1fr]">
-                      <span className="font-mono text-sm text-muted">{e.period}</span>
-                      <div>
-                        <h4 className="text-xl font-medium tracking-tight">
-                          {e.org} <span className="text-muted">— {e.title}</span>
-                        </h4>
-                        <p className="label mt-1 normal-case tracking-normal">{e.place}</p>
-                        <ul className="mt-4 space-y-2 text-fg/80">
-                          {e.points.map((pt, i) => (
-                            <li key={i} className="relative pl-5 before:absolute before:left-0 before:top-[0.7em] before:h-px before:w-2.5 before:bg-faint">
-                              {pt}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </Reveal>
-                  </li>
-                ))}
-              </ol>
+              <Timeline entries={timeline} />
+            </div>
+
+            <div id="activity" className="mt-16 scroll-mt-28">
+              <Reveal>
+                <h3 className="label">Commits</h3>
+              </Reveal>
+              <div className="mt-6">
+                <Contributions />
+              </div>
             </div>
 
             <div className="mt-16">
