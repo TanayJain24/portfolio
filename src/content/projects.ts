@@ -165,7 +165,7 @@ export const projects: Project[] = [
     links: { github: "https://github.com/purduerov/X18-CV" },
     cover: "/projects/rov/pvc-depth-map.jpg",
     demo: "rov",
-    demoNote: "Two photogrammetry scans in the viewer I built for the team: our PVC rig on a lecture hall floor, and a separate scan of the PVC ROV frame. Switch scans in the panel, measure between any two points, calibrate off one length you know so everything reads in real cm, or slice it open along any axis.",
+    demoNote: "Two photogrammetry scans in the viewer I built for the team: the PVC ROV frame, and our PVC rig on a lecture hall floor. Switch scans in the panel, measure between any two points, calibrate off one length you know so everything reads in real cm, or slice it open along any axis.",
     stats: [
       { label: "Detection accuracy", value: "92.6%" },
       { label: "Depth error", value: "−18%" },
@@ -199,7 +199,7 @@ export const projects: Project[] = [
       {
         heading: "The 3D viewer",
         body: [
-          "I wrote the viewer above: a React Three Fiber app with scale calibration, a measure tool and clipping planes so the pilot can pull real-world dimensions straight off a scan. It opens on the Reality Capture scan of our PVC rig in a lecture hall, the model the viewer was first built around, and can switch to a separate scan of the PVC frame.",
+          "I wrote the viewer above: a React Three Fiber app with scale calibration, a measure tool and clipping planes so the pilot can pull real-world dimensions straight off a scan. It opens on the scan of our PVC ROV frame and can switch to the Reality Capture scan of our PVC rig in a lecture hall, the model the viewer was first built around.",
         ],
       },
     ],

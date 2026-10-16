@@ -28,8 +28,8 @@ export type ModelId = "hall" | "frame";
  * is mostly floor, so it opens closer in on the rig.
  */
 export const MODELS: { id: ModelId; label: string; url: string; fit: number; bytes: number }[] = [
-  { id: "hall", label: "Lecture hall rig", url: "/demos/rov/lecture-hall-rig.glb", fit: 0.55, bytes: 949_008 },
   { id: "frame", label: "PVC frame", url: "/demos/rov/pvc-frame.glb", fit: 0.75, bytes: 1_127_132 },
+  { id: "hall", label: "Lecture hall rig", url: "/demos/rov/lecture-hall-rig.glb", fit: 0.55, bytes: 949_008 },
 ];
 
 export const modelInfo = (id: ModelId) => MODELS.find((m) => m.id === id)!;
@@ -76,7 +76,7 @@ export interface ViewerState {
 export const FULL_RANGE: Range = [-1, 1];
 
 export const initialState: ViewerState = {
-  model: "hall",
+  model: "frame",
   mode: "orbit",
   active: [],
   measurements: [],
