@@ -32,6 +32,8 @@ export type Experience = {
   org: string;
   place: string;
   points: string[];
+  /** Slug of the project page that tells the full story, if there is one. */
+  project?: string;
 };
 
 export const experience: Experience[] = [
@@ -66,6 +68,7 @@ export const experience: Experience[] = [
       "Engineered a stereo vision algorithm that cut depth-estimation error by 18%, turning depth maps into 3D point clouds with Open3D.",
       "Created a 360° photosphere stitching method for immersive underwater visualizations.",
     ],
+    project: "rov",
   },
   {
     period: "2025 — 2026",

@@ -19,6 +19,21 @@ export const MODES: { id: Mode; label: string }[] = [
   { id: "calibrate", label: "Calibrate" },
 ];
 
+export type ModelId = "hall" | "frame";
+
+/**
+ * The scans the viewer can switch between. Each GLB is only fetched once
+ * picked. `bytes` is the file size, for the progress bar. `fit` scales the
+ * opening camera distance (1 = whole bounding sphere in view); the hall scan
+ * is mostly floor, so it opens closer in on the rig.
+ */
+export const MODELS: { id: ModelId; label: string; url: string; fit: number; bytes: number }[] = [
+  { id: "hall", label: "Lecture hall rig", url: "/demos/rov/lecture-hall-rig.glb", fit: 0.55, bytes: 949_008 },
+  { id: "frame", label: "PVC frame", url: "/demos/rov/pvc-frame.glb", fit: 0.75, bytes: 1_127_132 },
+];
+
+export const modelInfo = (id: ModelId) => MODELS.find((m) => m.id === id)!;
+
 export const UNITS: Unit[] = ["mm", "cm", "m", "in"];
 export const METERS_PER: Record<Unit, number> = { mm: 0.001, cm: 0.01, m: 1, in: 0.0254 };
 const DECIMALS: Record<Unit, number> = { mm: 1, cm: 1, m: 3, in: 2 };
@@ -46,6 +61,7 @@ export interface Calibration {
 }
 
 export interface ViewerState {
+  model: ModelId;
   mode: Mode;
   active: Vec3[]; // points placed for the measurement / calibration in progress
   measurements: Measurement[];
@@ -60,6 +76,7 @@ export interface ViewerState {
 export const FULL_RANGE: Range = [-1, 1];
 
 export const initialState: ViewerState = {
+  model: "hall",
   mode: "orbit",
   active: [],
   measurements: [],
@@ -72,6 +89,7 @@ export const initialState: ViewerState = {
 };
 
 export type Action =
+  | { type: "model"; model: ModelId }
   | { type: "mode"; mode: Mode }
   | { type: "pick"; point: Vec3 }
   | { type: "cancel" }
@@ -93,6 +111,12 @@ export function distance(a: Vec3, b: Vec3) {
 
 export function reducer(s: ViewerState, action: Action): ViewerState {
   switch (action.type) {
+    case "model":
+      // Points, the scale and the clip box all live in one scan's coordinates,
+      // so a new scan starts clean. The unit, grid and mode carry over.
+      return s.model === action.model
+        ? s
+        : { ...initialState, model: action.model, mode: s.mode, unit: s.unit, grid: s.grid };
     case "mode":
       return s.mode === action.mode ? s : { ...s, mode: action.mode, active: [] };
     case "pick": {

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { education, experience, site, skills } from "@/content/site";
 import { featuredProjects, projects } from "@/content/projects";
 import { Hero } from "@/components/hero";
@@ -99,6 +100,14 @@ export default function Home() {
                             </li>
                           ))}
                         </ul>
+                        {e.project && (
+                          <Link
+                            href={`/projects/${e.project}`}
+                            className="mt-4 inline-block text-sm text-muted underline decoration-faint underline-offset-4 transition-colors hover:text-fg"
+                          >
+                            See the project →
+                          </Link>
+                        )}
                       </div>
                     </Reveal>
                   </li>

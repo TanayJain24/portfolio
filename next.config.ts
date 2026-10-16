@@ -18,6 +18,10 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_BUILD_SHA: gitSha(),
     NEXT_PUBLIC_BUILD_DATE: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
   },
+  // "ROV Vision" and the IEEE ROV club were merged into one ROV project.
+  async redirects() {
+    return [{ source: "/projects/rov-3d-vision", destination: "/projects/rov", permanent: true }];
+  },
   // The TanayOS demo is a static export with folder-style routes
   // (agents/index.html). Map extension-less URLs onto those files so reloads
   // and deep links inside the demo work.

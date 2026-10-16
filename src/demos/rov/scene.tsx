@@ -4,27 +4,31 @@
  * Everything inside the <Canvas>: the scan, the adaptive grid, the clipping
  * box, measurement / calibration overlays and the camera rig. Ported from the
  * original app's ModelScene, AdaptiveGrid, ClippingPlanes and MeasurementTool,
- * with sizes derived from the model's bounds instead of the original's fixed
- * 50-unit lecture-hall scale.
+ * with sizes derived from the loaded model's bounds instead of the original's
+ * fixed 50-unit lecture-hall scale, so the same rig frames both the lecture
+ * hall scan and the much smaller PVC frame.
  */
 
 import { type ComponentRef, type Dispatch, Suspense, useEffect, useLayoutEffect, useMemo, useRef } from "react";
-import { type ThreeEvent, useFrame, useThree } from "@react-three/fiber";
-import { Html, Line, OrbitControls, useGLTF } from "@react-three/drei";
+import { type ThreeEvent, useFrame, useLoader, useThree } from "@react-three/fiber";
+import { Html, Line, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
+import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import {
   type Action,
   type Axis,
   type Clip,
   type Measurement,
+  type ModelId,
   type Vec3,
   type ViewerState,
   distance,
   formatLength,
   METERS_PER,
+  modelInfo,
 } from "./state";
 
-export const MODEL_URL = "/demos/rov/pvc-frame.glb";
 const DRACO_PATH = "/demos/rov/draco/";
 export const ACCENT = "#ff6a2e";
 const AXES: Axis[] = ["x", "y", "z"];
@@ -72,10 +76,28 @@ function updatePlanes(planes: THREE.Plane[], box: THREE.Box3, clip: Clip) {
  * The scan
  * ------------------------------------------------------------------------- */
 
-// The demo unmounts when scrolled away; free the GPU copy and the loader cache
-// then. Deferred a tick so StrictMode's simulated unmount doesn't drop a model
-// that's about to be used again.
-let mounted = 0;
+// The demo unmounts when scrolled away, and switching scans unmounts the old
+// one; free its GPU copy and the loader cache then. Deferred a tick so
+// StrictMode's simulated unmount doesn't drop a model that's about to be used
+// again. Counted per URL, since each scan loads independently.
+const mounted = new Map<string, number>();
+
+// One shared Draco decoder (a web worker pool) for every scan.
+let draco: DRACOLoader | null = null;
+const withDraco = (loader: GLTFLoader) => {
+  if (!draco) draco = new DRACOLoader().setDecoderPath(DRACO_PATH);
+  loader.setDRACOLoader(draco);
+};
+
+/** Byte-level download progress for the scan being fetched, for the loader UI. */
+export type LoadProgress = { url: string; loaded: number; total: number };
+const progressListeners = new Set<(p: LoadProgress) => void>();
+export function onLoadProgress(fn: (p: LoadProgress) => void) {
+  progressListeners.add(fn);
+  return () => {
+    progressListeners.delete(fn);
+  };
+}
 
 function disposeObject(root: THREE.Object3D) {
   root.traverse((o) => {
@@ -90,17 +112,21 @@ function disposeObject(root: THREE.Object3D) {
 }
 
 interface ModelProps {
+  id: ModelId;
   wireframe: boolean;
   planes: THREE.Plane[];
   clipping: boolean;
   picking: boolean;
   onPick: (p: Vec3) => void;
   onHover: (p: THREE.Vector3 | null) => void;
-  onBounds: (box: THREE.Box3) => void;
+  onBounds: (id: ModelId, box: THREE.Box3) => void;
 }
 
-function Model({ wireframe, planes, clipping, picking, onPick, onHover, onBounds }: ModelProps) {
-  const { scene } = useGLTF(MODEL_URL, DRACO_PATH);
+function Model({ id, wireframe, planes, clipping, picking, onPick, onHover, onBounds }: ModelProps) {
+  const url = modelInfo(id).url;
+  const { scene } = useLoader(GLTFLoader, url, withDraco, (e) => {
+    for (const fn of progressListeners) fn({ url, loaded: e.loaded, total: e.total });
+  });
   const invalidate = useThree((s) => s.invalidate);
   const originals = useRef(new Map<THREE.Mesh, THREE.Material | THREE.Material[]>());
 
@@ -112,7 +138,7 @@ function Model({ wireframe, planes, clipping, picking, onPick, onHover, onBounds
     return { offset: off.toArray() as Vec3, box: raw.clone().translate(off) };
   }, [scene]);
 
-  useEffect(() => onBounds(box), [box, onBounds]);
+  useEffect(() => onBounds(id, box), [box, id, onBounds]);
 
   // Wireframe swaps in a flat translucent line material so the topology reads
   // clearly instead of disappearing under the texture.
@@ -130,16 +156,16 @@ function Model({ wireframe, planes, clipping, picking, onPick, onHover, onBounds
   useEffect(() => () => wireMaterial.dispose(), [wireMaterial]);
 
   useEffect(() => {
-    mounted++;
+    mounted.set(url, (mounted.get(url) ?? 0) + 1);
     return () => {
-      mounted--;
+      mounted.set(url, (mounted.get(url) ?? 1) - 1);
       setTimeout(() => {
-        if (mounted > 0) return;
+        if ((mounted.get(url) ?? 0) > 0) return;
         disposeObject(scene);
-        useGLTF.clear(MODEL_URL);
+        useLoader.clear(GLTFLoader, url);
       });
     };
-  }, [scene]);
+  }, [scene, url]);
 
   useEffect(() => {
     scene.traverse((o) => {
@@ -339,7 +365,7 @@ function MeasurementLine({ m, index, state }: { m: Measurement; index: number; s
   );
 }
 
-function Overlays({ state }: { state: ViewerState }) {
+function Overlays({ state, maxDim }: { state: ViewerState; maxDim: number }) {
   const { active, calibration, mode } = state;
   const pendingColor = mode === "calibrate" ? "#ffffff" : ACCENT;
   return (
@@ -351,7 +377,7 @@ function Overlays({ state }: { state: ViewerState }) {
       {/* The length the scale was set from, shown while calibrating. */}
       {calibration && mode === "calibrate" && (
         <group>
-          <Line points={[calibration.a, calibration.b]} color="#ffffff" lineWidth={1.5} dashed dashSize={0.01} gapSize={0.007} renderOrder={10} {...LINE_DEPTH} opacity={0.6} raycast={noRaycast} />
+          <Line points={[calibration.a, calibration.b]} color="#ffffff" lineWidth={1.5} dashed dashSize={maxDim * 0.02} gapSize={maxDim * 0.014} renderOrder={10} {...LINE_DEPTH} opacity={0.6} raycast={noRaycast} />
           <Chip position={mid(calibration.a, calibration.b)} tone="ref">
             ref {calibration.known} {calibration.unit}
           </Chip>
@@ -396,7 +422,7 @@ function ClipBox({ bounds }: { bounds: THREE.Box3 }) {
 
 const VIEW_DIR = new THREE.Vector3(0.62, 0.43, 0.7).normalize();
 
-function CameraRig({ box, resetKey, shift }: { box: THREE.Box3; resetKey: number; shift: number }) {
+function CameraRig({ box, fit, resetKey, shift }: { box: THREE.Box3; fit: number; resetKey: number; shift: number }) {
   const get = useThree((s) => s.get);
   const shiftRef = useRef(shift);
   useEffect(() => {
@@ -411,8 +437,13 @@ function CameraRig({ box, resetKey, shift }: { box: THREE.Box3; resetKey: number
     const half = THREE.MathUtils.degToRad(cam.fov / 2);
     const aspect = Math.max(0.3, (size.width - shiftRef.current * 2) / size.height);
     const halfH = Math.atan(Math.tan(half) * aspect);
-    const d = (radius / Math.sin(Math.min(half, halfH))) * 0.75;
+    const d = (radius / Math.sin(Math.min(half, halfH))) * fit;
     cam.position.copy(centre).addScaledVector(VIEW_DIR, d);
+    // Depth range follows the scan: a 0.5-unit frame and a 70-unit room both
+    // need the near plane close enough to measure up close without z-fighting.
+    cam.near = radius / 400;
+    cam.far = radius * 40;
+    cam.updateProjectionMatrix();
     const c = controls as ControlsRef | null;
     if (c) {
       c.target.copy(centre);
@@ -421,7 +452,7 @@ function CameraRig({ box, resetKey, shift }: { box: THREE.Box3; resetKey: number
       cam.lookAt(centre);
     }
     invalidate();
-  }, [box, get, resetKey]);
+  }, [box, fit, get, resetKey]);
   return null;
 }
 
@@ -461,7 +492,7 @@ interface SceneProps {
   state: ViewerState;
   dispatch: Dispatch<Action>;
   box: THREE.Box3 | null;
-  onBounds: (box: THREE.Box3) => void;
+  onBounds: (id: ModelId, box: THREE.Box3) => void;
   engaged: boolean;
   autoRotate: boolean;
   onUserStart: () => void;
@@ -506,19 +537,21 @@ export function Scene({ state, dispatch, box, onBounds, engaged, autoRotate, onU
 
       <Suspense fallback={null}>
         <Model
-        wireframe={state.wireframe}
-        planes={planes}
-        clipping={clipping}
-        picking={picking}
-        onPick={(p) => dispatch({ type: "pick", point: p })}
-        onHover={onHover}
-        onBounds={onBounds}
+          key={state.model}
+          id={state.model}
+          wireframe={state.wireframe}
+          planes={planes}
+          clipping={clipping}
+          picking={picking}
+          onPick={(p) => dispatch({ type: "pick", point: p })}
+          onHover={onHover}
+          onBounds={onBounds}
         />
       </Suspense>
 
       {box && state.grid && <AdaptiveGrid box={box} cell={cell} />}
       {box && state.mode === "slice" && state.clip.enabled && <ClipBox bounds={clipBounds(box, state.clip)} />}
-      <Overlays state={state} />
+      <Overlays state={state} maxDim={maxDim} />
 
       <mesh ref={hover} visible={false} renderOrder={13} raycast={noRaycast}>
         <sphereGeometry args={[maxDim * 0.007, 16, 12]} />
@@ -533,11 +566,11 @@ export function Scene({ state, dispatch, box, onBounds, engaged, autoRotate, onU
         enablePan
         autoRotate={autoRotate}
         autoRotateSpeed={0.6}
-        minDistance={maxDim * 0.15}
+        minDistance={maxDim * 0.05}
         maxDistance={maxDim * 6}
         onStart={onUserStart}
       />
-      {box && <CameraRig box={box} resetKey={resetKey} shift={viewShift} />}
+      {box && <CameraRig box={box} fit={modelInfo(state.model).fit} resetKey={resetKey} shift={viewShift} />}
       <ViewShift shift={viewShift} />
     </>
   );

@@ -16,6 +16,7 @@ import {
   distance,
   formatLength,
   METERS_PER,
+  MODELS,
   MODES,
   UNITS,
 } from "./state";
@@ -170,6 +171,29 @@ function UnitPicker({ state, dispatch }: Props) {
   );
 }
 
+function ModelSection({ state, dispatch }: Props) {
+  return (
+    <Section title="Scan">
+      <div className="flex rounded-lg border border-white/10 p-0.5" role="radiogroup" aria-label="Scan">
+        {MODELS.map((m) => (
+          <button
+            key={m.id}
+            type="button"
+            role="radio"
+            aria-checked={state.model === m.id}
+            onClick={() => dispatch({ type: "model", model: m.id })}
+            className={`${LABEL} flex-auto whitespace-nowrap rounded-md px-2 py-1.5 text-[10px] tracking-[0.04em] transition-colors ${
+              state.model === m.id ? "bg-white/15 text-white" : "text-white/45 hover:text-white/80"
+            }`}
+          >
+            {m.label}
+          </button>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
 function ScaleSection({ state, dispatch }: Props) {
   const c = state.calibration;
   const perUnit = c ? c.metersPerUnit / METERS_PER[state.unit] : 0;
@@ -314,7 +338,7 @@ function MeasureSection({ state, dispatch }: Props) {
   return (
     <Section title="Measure" aside={n > 0 && <TextButton onClick={() => dispatch({ type: "cancel" })}>Cancel</TextButton>}>
       <p className="text-[13px] leading-snug text-white/70">
-        {n === 0 ? "Click two points on the frame." : "Now the second point. Esc cancels."}
+        {n === 0 ? "Click two points on the scan." : "Now the second point. Esc cancels."}
       </p>
     </Section>
   );
@@ -437,6 +461,7 @@ export function ControlPanel({
         </button>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:thin]" data-lenis-prevent>
+        <ModelSection state={state} dispatch={dispatch} />
         {modeSection}
         <ScaleSection state={state} dispatch={dispatch} />
         <MeasurementsSection state={state} dispatch={dispatch} />
