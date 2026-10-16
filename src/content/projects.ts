@@ -224,7 +224,7 @@ export const projects: Project[] = [
     links: { live: "https://pantheonprep.com" },
     cover: "/projects/pantheon/students.jpg",
     demo: "pantheon",
-    demoNote: "A tour of the public site, pantheonprep.com. The product itself is private. Hover to pause, or jump between pages.",
+    demoNote: "A recorded walkthrough of the Pantheon portal. See the public site for yourself at pantheonprep.com.",
     sections: [
       {
         heading: "What Pantheon does",
@@ -237,7 +237,7 @@ export const projects: Project[] = [
         body: [
           "As CTO I lead a 5-person team building the edtech platform that schools, coaches and students use: Next.js and TypeScript on Vercel with a Supabase backend. It serves 12,000+ users across 50+ high schools.",
           "I cut load times by combining each page's data into one request and splitting bundles; in load tests at 500 concurrent users, server responses stay under 30 ms. Every endpoint has Redis-backed rate limiting (Upstash), with role-based access and FERPA/COPPA privacy safeguards on top.",
-          "The product itself is private, so this page sticks to what's public: visit pantheonprep.com to see it.",
+          "The platform itself is private to partner schools; visit pantheonprep.com to learn more.",
         ],
       },
     ],
@@ -345,9 +345,9 @@ export const featuredProjects = projects.filter((p) => p.featured);
 
 export const allTags = Array.from(new Set(projects.flatMap((p) => p.tags))).sort();
 
-// Pantheon's "demo" is a tour of its public site, not something running live.
+// Pantheon's "demo" is a recorded video, not something running live.
 export function demoLabel(p: Project) {
-  return p.demo === "pantheon" ? "Site tour" : "Live demo";
+  return p.demo === "pantheon" ? "Demo video" : "Live demo";
 }
 
 export function getProject(slug: string) {

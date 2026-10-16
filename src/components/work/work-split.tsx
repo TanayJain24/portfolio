@@ -61,7 +61,7 @@ export function WorkSplit({ featured, rest }: { featured: Project[]; rest: Proje
                   {p.demo ? (
                     <>
                       <span className="size-1.5 animate-pulse rounded-full bg-accent" />
-                      {p.demo === "pantheon" ? "Tour" : "Live"} · {p.title}
+                      {p.demo === "pantheon" ? "Video" : "Live"} · {p.title}
                     </>
                   ) : (
                     p.title

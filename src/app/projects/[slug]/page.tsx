@@ -117,7 +117,7 @@ async function ProjectContent({ params }: { params: Promise<{ slug: string }> })
               </SharedMedia>
               {project.demoNote && (
                 <figcaption className="mx-auto mt-4 flex max-w-[1400px] gap-3 px-2 text-sm text-muted sm:px-4">
-                  <span className="label shrink-0 pt-0.5 text-accent">{project.demo === "pantheon" ? "Tour" : "Live"}</span>
+                  <span className="label shrink-0 pt-0.5 text-accent">{project.demo === "pantheon" ? "Video" : "Live"}</span>
                   {project.demoNote}
                 </figcaption>
               )}
