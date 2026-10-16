@@ -1,20 +1,20 @@
 1:"$Sreact.fragment"
 3:"/demos/tanayos/_next/static/chunks/3r9inox2_6qde.js"
-4:"/demos/tanayos/_next/static/chunks/01ilgtni4or_w.js"
+4:"/demos/tanayos/_next/static/chunks/3k7i-8d9hpd46.js"
 5:"/demos/tanayos/_next/static/chunks/3wt_c6vgyxt43.js"
 6:"/demos/tanayos/_next/static/chunks/0f0sm181eb3ay.js"
-7:"/demos/tanayos/_next/static/chunks/2m67tlflajzny.js"
+7:"/demos/tanayos/_next/static/chunks/1nm554h886mk7.js"
 8:"/demos/tanayos/_next/static/chunks/0vxpa42j32itl.js"
-9:"/demos/tanayos/_next/static/chunks/0s5r08tft662x.js"
-a:"/demos/tanayos/_next/static/chunks/38ysa38u9urov.js"
-b:"/demos/tanayos/_next/static/chunks/0paa1gts9as_s.js"
-c:"/demos/tanayos/_next/static/chunks/28wfn1pqsipdk.js"
-d:"/demos/tanayos/_next/static/chunks/2nx_f5uurendw.js"
+9:"/demos/tanayos/_next/static/chunks/28wfn1pqsipdk.js"
+a:"/demos/tanayos/_next/static/chunks/0s5r08tft662x.js"
+b:"/demos/tanayos/_next/static/chunks/2g48h8pqhl3h5.js"
+c:"/demos/tanayos/_next/static/chunks/38ysa38u9urov.js"
+d:"/demos/tanayos/_next/static/chunks/38ruc6tiq2c3r.js"
 e:"AmbientBackground"
 f:I[7160,["$3","$4","$5","$6","$7","$8","$9","$a","$b","$c","$d"],"$e"]
 10:I[7923,["$3","$4","$5","$6","$7","$8","$9","$a","$b","$c","$d"],"CursorGlow"]
 :HL["/demos/tanayos/_next/static/chunks/3yrztj6incbuq.css","style"]
-:HL["/demos/tanayos/_next/static/chunks/20npp7vb_tsfp.css","style"]
+:HL["/demos/tanayos/_next/static/chunks/0j7hldglij5nf.css","style"]
 2:T52f,(function(){try{
 // opened as …/index.html (static hosts don't resolve directory URLs): show the route URL so the router matches
 if(/\/index\.html$/.test(location.pathname))history.replaceState(history.state,"",location.pathname.slice(0,-10)+location.search+location.hash);
@@ -30,7 +30,7 @@ var W=window.WebSocket;
 window.WebSocket=function(u,p){if(re.test(String(u)))throw new Error("TanayOS demo: no backend");return new W(u,p)};
 window.WebSocket.prototype=W.prototype;["CONNECTING","OPEN","CLOSING","CLOSED"].forEach(function(k){window.WebSocket[k]=W[k]});
 }catch(e){}})();13:X
-0:{"t":{"t":{"s":"","h":16,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/demos/tanayos/_next/static/chunks/3yrztj6incbuq.css","precedence":"next"}],["$","link","1",{"rel":"stylesheet","href":"/demos/tanayos/_next/static/chunks/20npp7vb_tsfp.css","precedence":"next"}],["$","script","script-0",{"src":"/demos/tanayos/_next/static/chunks/3r9inox2_6qde.js","async":true}],["$","script","script-1",{"src":"/demos/tanayos/_next/static/chunks/01ilgtni4or_w.js","async":true}],["$","script","script-2",{"src":"/demos/tanayos/_next/static/chunks/3wt_c6vgyxt43.js","async":true}],["$","script","script-3",{"src":"/demos/tanayos/_next/static/chunks/0f0sm181eb3ay.js","async":true}],["$","script","script-4",{"src":"/demos/tanayos/_next/static/chunks/2m67tlflajzny.js","async":true}],["$","script","script-5",{"src":"/demos/tanayos/_next/static/chunks/0vxpa42j32itl.js","async":true}],["$","script","script-6",{"src":"/demos/tanayos/_next/static/chunks/0s5r08tft662x.js","async":true}],["$","script","script-7",{"src":"/demos/tanayos/_next/static/chunks/38ysa38u9urov.js","async":true}],["$","script","script-8",{"src":"/demos/tanayos/_next/static/chunks/0paa1gts9as_s.js","async":true}],["$","script","script-9",{"src":"/demos/tanayos/_next/static/chunks/28wfn1pqsipdk.js","async":true}],["$","script","script-10",{"src":"/demos/tanayos/_next/static/chunks/2nx_f5uurendw.js","async":true}]],["$","html",null,{"lang":"en","suppressHydrationWarning":true,"className":"dark Ur3q_a_variable iaM1Ya_variable h-full antialiased","children":[["$","head",null,{"children":[["$","script",null,{"dangerouslySetInnerHTML":{"__html":"$2"}}],["$","script",null,{"dangerouslySetInnerHTML":{"__html":"(function(){try{\nvar d=document.documentElement;\nif(location.pathname.indexOf(\"/launch\")!==-1)return;\nif(sessionStorage.getItem(\"tanayos.booted\"))return;\nsessionStorage.setItem(\"tanayos.booted\",\"1\");\nvar lvl=\"full\";try{var v=JSON.parse(localStorage.getItem(\"tanayos.effects.v1\")||\"{}\");if(v&&v.level)lvl=v.level}catch(e){}\nif(lvl===\"off\")return;\nif(window.matchMedia&&matchMedia(\"(prefers-reduced-motion: reduce)\").matches)return;\nd.setAttribute(\"data-booting\",\"1\");\nsetTimeout(function(){d.removeAttribute(\"data-booting\")},3000);\n}catch(e){}})();"}}]]}],["$","body",null,{"className":"min-h-full font-sans","children":[["$","$Lf",null,{}],["$","$L10",null,{}],"$L11"]}]]}]]}],"p":"$@12","v":null,"s":"$13"}}},"a":"$@14","u":"$@15","b":"Uzggn-8DiqUXnpMCA8gzU"}
+0:{"t":{"t":{"s":"","h":16,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/demos/tanayos/_next/static/chunks/3yrztj6incbuq.css","precedence":"next"}],["$","link","1",{"rel":"stylesheet","href":"/demos/tanayos/_next/static/chunks/0j7hldglij5nf.css","precedence":"next"}],["$","script","script-0",{"src":"/demos/tanayos/_next/static/chunks/3r9inox2_6qde.js","async":true}],["$","script","script-1",{"src":"/demos/tanayos/_next/static/chunks/3k7i-8d9hpd46.js","async":true}],["$","script","script-2",{"src":"/demos/tanayos/_next/static/chunks/3wt_c6vgyxt43.js","async":true}],["$","script","script-3",{"src":"/demos/tanayos/_next/static/chunks/0f0sm181eb3ay.js","async":true}],["$","script","script-4",{"src":"/demos/tanayos/_next/static/chunks/1nm554h886mk7.js","async":true}],["$","script","script-5",{"src":"/demos/tanayos/_next/static/chunks/0vxpa42j32itl.js","async":true}],["$","script","script-6",{"src":"/demos/tanayos/_next/static/chunks/28wfn1pqsipdk.js","async":true}],["$","script","script-7",{"src":"/demos/tanayos/_next/static/chunks/0s5r08tft662x.js","async":true}],["$","script","script-8",{"src":"/demos/tanayos/_next/static/chunks/2g48h8pqhl3h5.js","async":true}],["$","script","script-9",{"src":"/demos/tanayos/_next/static/chunks/38ysa38u9urov.js","async":true}],["$","script","script-10",{"src":"/demos/tanayos/_next/static/chunks/38ruc6tiq2c3r.js","async":true}]],["$","html",null,{"lang":"en","suppressHydrationWarning":true,"className":"dark Ur3q_a_variable iaM1Ya_variable h-full antialiased","children":[["$","head",null,{"children":[["$","script",null,{"dangerouslySetInnerHTML":{"__html":"$2"}}],["$","script",null,{"dangerouslySetInnerHTML":{"__html":"(function(){try{\nvar d=document.documentElement;\nif(location.pathname.indexOf(\"/launch\")!==-1)return;\nif(sessionStorage.getItem(\"tanayos.booted\"))return;\nsessionStorage.setItem(\"tanayos.booted\",\"1\");\nvar lvl=\"full\";try{var v=JSON.parse(localStorage.getItem(\"tanayos.effects.v1\")||\"{}\");if(v&&v.level)lvl=v.level}catch(e){}\nif(lvl===\"off\")return;\nif(window.matchMedia&&matchMedia(\"(prefers-reduced-motion: reduce)\").matches)return;\nd.setAttribute(\"data-booting\",\"1\");\nsetTimeout(function(){d.removeAttribute(\"data-booting\")},3000);\n}catch(e){}})();"}}]]}],["$","body",null,{"className":"min-h-full font-sans","children":[["$","$Lf",null,{}],["$","$L10",null,{}],"$L11"]}]]}]]}],"p":"$@12","v":null,"s":"$13"}}},"a":"$@14","u":"$@15","b":"jsa2vZvc1YGLNX3wyA8q5"}
 16:I[28739,["$3","$4","$5","$6","$7","$8","$9","$a","$b","$c","$d"],"Providers"]
 17:I[67646,["$3","$4","$5","$6","$7","$8","$9","$a","$b","$c","$d"],"Sidebar"]
 18:I[73132,["$3","$4","$5","$6","$7","$8","$9","$a","$b","$c","$d"],"TopBar"]

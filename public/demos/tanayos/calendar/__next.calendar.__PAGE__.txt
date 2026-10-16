@@ -1,18 +1,18 @@
 2:"$Sreact.fragment"
 3:"/demos/tanayos/_next/static/chunks/3r9inox2_6qde.js"
-4:"/demos/tanayos/_next/static/chunks/01ilgtni4or_w.js"
+4:"/demos/tanayos/_next/static/chunks/3k7i-8d9hpd46.js"
 5:"/demos/tanayos/_next/static/chunks/3wt_c6vgyxt43.js"
 6:"/demos/tanayos/_next/static/chunks/0f0sm181eb3ay.js"
-7:"/demos/tanayos/_next/static/chunks/2m67tlflajzny.js"
+7:"/demos/tanayos/_next/static/chunks/1nm554h886mk7.js"
 8:"/demos/tanayos/_next/static/chunks/0vxpa42j32itl.js"
-9:"/demos/tanayos/_next/static/chunks/0s5r08tft662x.js"
-a:"/demos/tanayos/_next/static/chunks/38ysa38u9urov.js"
-b:"/demos/tanayos/_next/static/chunks/0paa1gts9as_s.js"
-c:"/demos/tanayos/_next/static/chunks/28wfn1pqsipdk.js"
-d:"/demos/tanayos/_next/static/chunks/2nx_f5uurendw.js"
+9:"/demos/tanayos/_next/static/chunks/28wfn1pqsipdk.js"
+a:"/demos/tanayos/_next/static/chunks/0s5r08tft662x.js"
+b:"/demos/tanayos/_next/static/chunks/2g48h8pqhl3h5.js"
+c:"/demos/tanayos/_next/static/chunks/38ysa38u9urov.js"
+d:"/demos/tanayos/_next/static/chunks/38ruc6tiq2c3r.js"
 e:I[39756,["$3","$4","$5","$6","$7","$8","$9","$a","$b","$c","$d"],"default"]
 f:I[37457,["$3","$4","$5","$6","$7","$8","$9","$a","$b","$c","$d"],"default"]
-14:"/demos/tanayos/_next/static/chunks/22suw3onb62g1.js"
+14:"/demos/tanayos/_next/static/chunks/0_cymlfcegk8k.js"
 15:I[22761,["$3","$4","$5","$6","$7","$8","$9","$a","$b","$c","$d","$14"],"CalendarView"]
 16:I[97367,["$3","$4","$5","$6","$7","$8","$9","$a","$b","$c","$d"],"OutletBoundary"]
 17:"$Sreact.suspense"
@@ -24,9 +24,9 @@ f:I[37457,["$3","$4","$5","$6","$7","$8","$9","$a","$b","$c","$d"],"default"]
 11:X
 11:C
 12:X
-13:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$2","c",{"children":[["$","$L15",null,{}],[["$","script","script-0",{"src":"/demos/tanayos/_next/static/chunks/22suw3onb62g1.js","async":true}]],["$","$L16",null,{"children":["$","$17",null,{"name":"Next.MetadataOutlet","children":"$@18"}]}]]}],"p":"$@19","v":null,"s":"$12"}}]]
+13:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$2","c",{"children":[["$","$L15",null,{}],[["$","script","script-0",{"src":"/demos/tanayos/_next/static/chunks/0_cymlfcegk8k.js","async":true}]],["$","$L16",null,{"children":["$","$17",null,{"name":"Next.MetadataOutlet","children":"$@18"}]}]]}],"p":"$@19","v":null,"s":"$12"}}]]
 1:[["children",{"s":"calendar","h":64,"d":{"r":["$","$2","c",{"children":[null,["$","$Le",null,{"parallelRouterKey":"children","template":["$","$Lf",null,{}]}]]}],"p":"$@10","v":"$11","s":"$12"},"c":"$Q13"}]]
-0:{"t":{"t":{"s":"","h":16,"c":"$Q1"},"h":{"r":["$","$2","h",{"children":[null,["$","$L1b",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#07080b"}],["$","meta","3",{"name":"color-scheme","content":"dark"}]]}],["$","$L1d",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$17",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Calendar · TanayOS"}],["$","meta","1",{"name":"description","content":"Local-first personal AI command center — interactive demo with simulated data"}],["$","meta","2",{"name":"application-name","content":"TanayOS"}],["$","link","3",{"rel":"icon","href":"/demos/tanayos/favicon.ico?favicon.1jcw_g9wluum5.ico","sizes":"64x64","type":"image/x-icon"}],["$","$L1e","4",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@1f","v":null,"s":"$12"}},"a":"$@20","u":"$@21","b":"Uzggn-8DiqUXnpMCA8gzU"}
+0:{"t":{"t":{"s":"","h":16,"c":"$Q1"},"h":{"r":["$","$2","h",{"children":[null,["$","$L1b",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#07080b"}],["$","meta","3",{"name":"color-scheme","content":"dark"}]]}],["$","$L1d",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$17",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Calendar · TanayOS"}],["$","meta","1",{"name":"description","content":"Local-first personal AI command center — interactive demo with simulated data"}],["$","meta","2",{"name":"application-name","content":"TanayOS"}],["$","link","3",{"rel":"icon","href":"/demos/tanayos/favicon.ico?favicon.1jcw_g9wluum5.ico","sizes":"64x64","type":"image/x-icon"}],["$","$L1e","4",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@1f","v":null,"s":"$12"}},"a":"$@20","u":"$@21","b":"jsa2vZvc1YGLNX3wyA8q5"}
 18:null
 21:true
 12:300
