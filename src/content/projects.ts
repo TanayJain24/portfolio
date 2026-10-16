@@ -83,7 +83,7 @@ export const projects: Project[] = [
       {
         heading: "Replaying TORCS in the browser",
         body: [
-          "TORCS can't run in a web page, so the 3D demo is a recording. TORCS is deterministic in lock-step mode, so re-racing a saved driver reproduces its original race exactly. I took the best driver of generations 1, 10, 50, 157 and 912 from a later 989-generation run, raced them together as ghost cars in the same Docker image, and logged every car every 20 ms of race time.",
+          "TORCS can't run in a web page, so the 3D demo is a recording. TORCS is deterministic in lock-step mode, so re-racing a saved driver reproduces its original race exactly. I took the best driver of generations 1, 10, 50, 157 and 912 from a later 989-generation run, raced them together as ghost cars in the same Docker image, and logged every car every 20 ms of race time. The log includes each car's network: its 19 rangefinder readings and other inputs, both hidden layers and its outputs, so the rays and the Brain panel show what the followed car actually saw and decided, tick by tick.",
           "The SCR interface never reports x, y or z, only how far along the track a car is, how far across it, and its angle to the track axis. The replay puts those back on g-track-1 as rebuilt from TORCS's own track file, elevation and banking included, the same way Evo Racing Sim's dashboard draws its 3D map. Lap times in the replay are TORCS's own. They come from a different run than the generation-157 lap above, so the numbers differ.",
         ],
       },
