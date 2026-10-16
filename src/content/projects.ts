@@ -103,12 +103,12 @@ export const projects: Project[] = [
   {
     slug: "tanayos",
     title: "TanayOS",
-    summary: "My personal AI command center — one chat box that routes to coding agents, local models and my calendar.",
+    summary: "My personal AI command center: one chat box, multi-agent underneath. A local model routes each message to Claude Code, Gemini or my own data.",
     year: "2026",
     kind: "Personal",
     role: "Solo — design & engineering",
     tags: ["AI", "Web"],
-    stack: ["Next.js", "FastAPI", "Ollama", "Claude Code", "SQLite", "WebSockets"],
+    stack: ["Next.js", "FastAPI", "Ollama", "Claude Code", "Gemini", "SQLite", "WebSockets"],
     featured: true,
     tint: "#2b2838",
     theme: { accent: "#7b6cf6" },
@@ -116,7 +116,7 @@ export const projects: Project[] = [
     privateSource: true,
     cover: "/projects/tanayos/dashboard.jpg",
     demo: "tanayos",
-    demoNote: "The real UI, running on sample data. Click around — it's the same app I use every day, minus my inbox.",
+    demoNote: "The real UI on sample data, with a scripted stand-in for the models. Pick a prompt from the Try row above the message box: \"fix the lap timer in racing ai\" starts a Claude Code agent you can watch in its terminal, a general question goes to Gemini, \"what's running?\" is answered from live state, and \"what's due this week?\" comes from the deadlines integration. Every reply shows its route: rules, then the local model if the rules weren't sure, then who answered and why.",
     stats: [
       { label: "Tests", value: "373" },
       { label: "Integrations", value: "9" },
@@ -132,8 +132,9 @@ export const projects: Project[] = [
       {
         heading: "What I built",
         body: [
-          "TanayOS is a local web app with one chat box. Every message goes through a hybrid router — fast rules first, then a small local model (qwen3:4b on Ollama) that only decides intent and which project you mean. It never touches code itself.",
-          "Coding requests launch real Claude Code sessions in a pseudo-terminal and stream them live into an in-browser xterm, one session per project with a queue, a tool allowlist and a confirmation step before anything gets pushed. General questions go to Gemini. Factual questions like \"what's running?\" are answered straight from system state, so nothing gets hallucinated.",
+          "TanayOS is a local web app with one chat box and several agents behind it: a small local model, Claude Code and Gemini. The router only classifies. It never edits code or runs anything itself.",
+          "Routing happens in three steps. First, deterministic rules (regexes, under a millisecond) catch slash commands, usage and \"what's running\" questions, risky words like delete or production, and clear coding requests that name a project. If they're at least 80% confident, that's the answer. Otherwise a local model, qwen3:4b on Ollama, classifies the message into one of nine intents and picks the project, returning only {intent, project} as JSON so it stays fast on a laptop. It sees the last few messages and which project chat you're in, so follow-ups like \"make it bigger too\" land in the right place. If Ollama is down, a keyword fallback takes over.",
+          "Then the message goes to whoever should answer it. Integrations get first claim: \"what's on my calendar tomorrow?\" is answered from Google Calendar, \"what's due this week?\" from Brightspace and Gradescope. Coding requests start a real Claude Code session in a pseudo-terminal, streamed live into an in-browser xterm, one session per project folder with a queue, checks afterwards and nothing pushed until I click Push. Only clear rule matches start on their own; when the local model guessed, it asks first, and anything that looks risky needs an explicit /start. General questions go to Gemini, with the local model as backup if Gemini is down or out of quota. Questions about a project stay on the local model with that project's notes as context. Status and usage questions skip the models entirely and are answered from the database, so nothing gets made up.",
         ],
       },
       {
