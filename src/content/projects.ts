@@ -114,7 +114,7 @@ export const projects: Project[] = [
     theme: { accent: "#7b6cf6" },
     links: {},
     privateSource: true,
-    cover: "/projects/tanayos/dashboard.jpg",
+    cover: "/demos/tanayos/media/dashboard.jpg",
     demo: "tanayos",
     demoNote: "The real UI on sample data, with a scripted stand-in for the models. Pick a prompt from the Try row above the message box: \"fix the lap timer in racing ai\" starts a Claude Code agent you can watch in its terminal, a general question goes to Gemini, \"what's running?\" is answered from live state, and \"what's due this week?\" comes from the deadlines integration. Every reply shows its route: rules, then the local model if the rules weren't sure, then who answered and why.",
     stats: [
@@ -146,8 +146,8 @@ export const projects: Project[] = [
       },
     ],
     gallery: [
-      { src: "/projects/tanayos/chat-routing.jpg", alt: "TanayOS chat routing a coding request to an agent", caption: "A coding request gets routed to the right project and kicks off a Claude Code agent.", ratio: "16 / 10", wide: true },
-      { src: "/projects/tanayos/agent-terminal.jpg", alt: "TanayOS agent terminal streaming output", caption: "Agents stream live into an in-browser terminal, with a to-do progress bar and a ship report at the end.", ratio: "16 / 10", wide: true },
+      { src: "/demos/tanayos/media/chat-routing.jpg", alt: "TanayOS chat routing a coding request to an agent", caption: "A coding request gets routed to the right project and kicks off a Claude Code agent.", ratio: "16 / 10", wide: true },
+      { src: "/demos/tanayos/media/agent-terminal.jpg", alt: "TanayOS agent terminal streaming output", caption: "Agents stream live into an in-browser terminal, with a to-do progress bar and a ship report at the end.", ratio: "16 / 10", wide: true },
     ],
   },
   {
