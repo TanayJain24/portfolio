@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView } from "motion/react";
 import { demoLabel, type Project } from "@/content/projects";
 import { EASE, Reveal } from "../reveal";
+import { SharedMedia, SharedTitle } from "../shared-element";
 import { Playable } from "./playable";
 import { WorkList } from "./work-list";
 
@@ -49,7 +50,9 @@ export function WorkSplit({ featured, rest }: { featured: Project[]; rest: Proje
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.7, ease: EASE }}
                   >
-                    <Playable project={p} priority={active === 0} />
+                    <SharedMedia slug={p.slug}>
+                      <Playable project={p} priority={active === 0} />
+                    </SharedMedia>
                   </motion.div>
                 </AnimatePresence>
               </div>
@@ -120,7 +123,11 @@ function Chapter({
         <p className="label">
           {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")} — {p.kind}
         </p>
-        <h3 className="mt-4 text-5xl font-medium leading-[0.95] tracking-[-0.045em] xl:text-6xl">{p.title}</h3>
+        <h3 className="mt-4 text-5xl font-medium leading-[0.95] tracking-[-0.045em] xl:text-6xl">
+          <SharedTitle slug={p.slug}>
+            <span className="inline-block">{p.title}</span>
+          </SharedTitle>
+        </h3>
         {p.demo && (
           <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-accent/10 px-3.5 py-1.5 font-mono text-xs uppercase tracking-[0.08em] text-accent">
             <span className="size-1.5 animate-pulse rounded-full bg-accent" />
@@ -143,6 +150,7 @@ function Chapter({
 
         <Link
           href={`/projects/${p.slug}`}
+          prefetch
           className="group mt-8 inline-flex items-center gap-2 rounded-full border border-line px-5 py-3 text-[15px] transition-colors hover:bg-fg hover:text-bg"
         >
           {p.demo ? "How it works" : "Read more"}

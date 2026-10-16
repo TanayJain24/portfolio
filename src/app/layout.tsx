@@ -7,6 +7,8 @@ import { Nav } from "@/components/nav";
 import { CommandMenu } from "@/components/command-menu";
 import { Terminal } from "@/components/terminal";
 import { Footer } from "@/components/footer";
+import { JsonLd, siteGraph } from "@/components/json-ld";
+import { RouteTransitions } from "@/components/route-transitions";
 import "./globals.css";
 
 const sans = Instrument_Sans({ variable: "--font-instrument-sans", subsets: ["latin"] });
@@ -22,7 +24,9 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: `${site.name} — ${site.role}`, template: `%s — ${site.name}` },
   description: site.tagline,
-  openGraph: { type: "website", siteName: site.name },
+  // The home page's; every other route sets its own canonical.
+  alternates: { canonical: "/" },
+  openGraph: { type: "website", siteName: site.name, url: "/" },
   twitter: { card: "summary_large_image" },
 };
 
@@ -45,6 +49,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Footer />
         </Providers>
         <div className="grain" aria-hidden />
+        <RouteTransitions />
+        <JsonLd data={siteGraph} />
         <Analytics />
       </body>
     </html>

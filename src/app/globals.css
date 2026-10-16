@@ -104,3 +104,146 @@ html.lenis body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/*
+  Project pages — each one borrows its own accent (computed for AA contrast in
+  projects/[slug]/theme.ts). Typography stays the site's; only the accent,
+  text selection, link underlines and a soft band behind the header change.
+*/
+.project-theme {
+  --accent: var(--pt-accent-light);
+  --accent-fg: var(--pt-accent-fg-light);
+  --band: var(--pt-band-light);
+}
+[data-theme="dark"] .project-theme {
+  --accent: var(--pt-accent-dark);
+  --accent-fg: var(--pt-accent-fg-dark);
+  --band: var(--pt-band-dark);
+}
+.project-theme a {
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1px;
+}
+.project-band {
+  background: linear-gradient(to bottom, var(--band) 0%, var(--band) 55%, transparent);
+}
+
+/*
+  Page transitions (React <ViewTransition>). The page underneath crossfades
+  with a short rise; project titles and media morph between list and page.
+  The nav stays put so there's one fixed reference while the content changes.
+*/
+::view-transition {
+  pointer-events: none;
+}
+
+/* .page / .page-back come from <PageTransition> in shared-element.tsx. */
+::view-transition-old(.page),
+::view-transition-old(.page-back) {
+  animation: 160ms ease-in both vt-fade-out;
+}
+::view-transition-new(.page),
+::view-transition-new(.page-back) {
+  animation:
+    300ms var(--ease-out) 80ms both vt-fade-in,
+    420ms var(--ease-out) both vt-rise;
+}
+/* Going back up the hierarchy settles down instead of rising. */
+::view-transition-new(.page-back) {
+  --vt-rise: -10px;
+}
+
+header:has(> nav) {
+  view-transition-name: site-header;
+}
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+::view-transition-group(.morph),
+::view-transition-group(.morph-media) {
+  animation-duration: 520ms;
+  animation-timing-function: var(--ease-out);
+  /* The incoming page is captured last, so it would paint over the morph. */
+  z-index: 50;
+}
+::view-transition-group(.morph) {
+  z-index: 51;
+}
+::view-transition-image-pair(.morph) {
+  animation-name: vt-soften;
+}
+::view-transition-old(.morph),
+::view-transition-new(.morph) {
+  /* Text scales with its box instead of stretching to fill it. */
+  height: 100%;
+  object-fit: contain;
+  object-position: left;
+}
+::view-transition-image-pair(.morph-media) {
+  border-radius: 32px;
+  overflow: hidden;
+}
+::view-transition-old(.morph-media),
+::view-transition-new(.morph-media) {
+  height: 100%;
+  object-fit: cover;
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vt-rise {
+  from {
+    translate: 0 var(--vt-rise, 14px);
+  }
+}
+@keyframes vt-soften {
+  35% {
+    filter: blur(2px);
+  }
+}
+
+/* Reduced motion: no movement, just a quick crossfade. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*) {
+    animation: none !important;
+  }
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 150ms !important;
+    animation-delay: 0s !important;
+  }
+  ::view-transition-new(.page),
+  ::view-transition-new(.page-back) {
+    animation: 150ms ease both vt-fade-in !important;
+  }
+}
+
+/* 404: the crash animates once; reduced motion shows only where it ended. */
+.crash-still {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .crash-live {
+    display: none;
+  }
+  .crash-still {
+    display: inline;
+  }
+}
