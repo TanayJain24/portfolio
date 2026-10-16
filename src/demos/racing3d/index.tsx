@@ -101,7 +101,7 @@ type Car = {
   gen: number;
   crashed: boolean;
   lap: number | null;
-  end: number; // race time the run ended (finish or crash)
+  end: number; // replay time of the last tick the network drove (SCR's own clock runs ~1 s ahead)
   dist: number; // metres raced when it ended
   color: string;
   s: Float32Array; // unwrapped distance along the track (m)
