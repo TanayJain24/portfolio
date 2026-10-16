@@ -2,8 +2,10 @@
 
 /**
  * Reality Capture viewer — Tanay's RealityCaptureViewer (Vite + R3F + zustand)
- * ported to the portfolio. Loads a photogrammetry reconstruction of the team's
- * PVC ROV frame and keeps the original's four modes: orbit, slice (a min/max
+ * ported to the portfolio. Switches between two photogrammetry reconstructions
+ * (the lecture hall rig the original app was built around, and the team's PVC
+ * ROV frame), fetching each only when it's picked, and keeps the original's
+ * four modes: orbit, slice (a min/max
  * clipping box per axis), measure (two-point distances) and calibrate (click a
  * length you know, type it in, every measurement converts to real units).
  *
@@ -13,11 +15,10 @@
 
 import { Component, type ReactNode, useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
-import { useProgress } from "@react-three/drei";
 import * as THREE from "three";
 import { ControlPanel, ModeBar } from "./panel";
-import { gridCellLabel, Scene } from "./scene";
-import { type Action, type ViewerState, initialState, METERS_PER, reducer } from "./state";
+import { gridCellLabel, type LoadProgress, onLoadProgress, Scene } from "./scene";
+import { type Action, type ModelId, type ViewerState, initialState, METERS_PER, modelInfo, reducer } from "./state";
 
 const LABEL = "font-mono text-[11px] uppercase tracking-[0.08em]";
 
@@ -43,15 +44,28 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean
   }
 }
 
-function Loader() {
-  const { progress, active } = useProgress();
-  if (!active && progress >= 100) return null;
+/** Download progress for the scan being fetched: a bar when the size is known. */
+function Loader({ model }: { model: ModelId }) {
+  const { url, label, bytes } = modelInfo(model);
+  const [p, setP] = useState<LoadProgress | null>(null);
+  useEffect(() => onLoadProgress(setP), []);
+  const mine = p?.url === url ? p : null;
+  // Without a Content-Length (e.g. a compressed response), fall back to the
+  // known file size.
+  const total = mine?.total || bytes;
+  const pct = mine ? Math.min(100, (mine.loaded / total) * 100) : null;
+  const detail = pct !== null ? `${Math.round(pct)}%` : "";
   return (
-    <div className="pointer-events-none absolute inset-0 grid place-items-center">
-      <div className={`${LABEL} w-44 text-center text-white/60`}>
-        Loading scan · {Math.round(progress)}%
-        <div className="mt-2.5 h-px w-full bg-white/15">
-          <div className="h-px bg-[#ff6a2e] transition-[width]" style={{ width: `${progress}%` }} />
+    <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center" role="status">
+      <div className={`${LABEL} w-56 text-center text-white/60`}>
+        Loading {label.toLowerCase()}
+        {detail && <span className="tabular-nums"> · {detail}</span>}
+        <div className="mt-2.5 h-px w-full overflow-hidden bg-white/15">
+          {pct !== null ? (
+            <div className="h-px bg-[#ff6a2e] transition-[width] duration-200" style={{ width: `${pct}%` }} />
+          ) : (
+            <div className="h-px w-1/3 animate-pulse bg-[#ff6a2e]" />
+          )}
         </div>
       </div>
     </div>
@@ -62,7 +76,7 @@ function sizeReadout(box: THREE.Box3, s: ViewerState) {
   const v = box.getSize(new THREE.Vector3());
   const c = s.calibration;
   const f = (raw: number) =>
-    c ? ((raw * c.metersPerUnit) / METERS_PER[s.unit]).toPrecision(3) : raw.toFixed(3);
+    c ? String(Number(((raw * c.metersPerUnit) / METERS_PER[s.unit]).toPrecision(3))) : raw.toFixed(3);
   return `${f(v.x)} × ${f(v.z)} × ${f(v.y)} ${c ? s.unit : "u"}`;
 }
 
@@ -100,7 +114,11 @@ export default function RealityCaptureDemo() {
 function Viewer() {
   const container = useRef<HTMLDivElement>(null);
   const [state, rawDispatch] = useReducer(reducer, initialState);
-  const [box, setBox] = useState<THREE.Box3 | null>(null);
+  // Bounds of whichever scan finished loading last, ignored while a newly
+  // picked scan is still on its way.
+  const [loaded, setLoaded] = useState<{ id: ModelId; box: THREE.Box3 } | null>(null);
+  const box = loaded?.id === state.model ? loaded.box : null;
+  const onBounds = useCallback((id: ModelId, b: THREE.Box3) => setLoaded({ id, box: b }), []);
   const [visible, setVisible] = useState(true);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const [panelOpen, setPanelOpen] = useState<boolean | null>(null);
@@ -204,7 +222,7 @@ function Viewer() {
           state={state}
           dispatch={dispatch}
           box={box}
-          onBounds={setBox}
+          onBounds={onBounds}
           engaged={engaged}
           autoRotate={autoRotate}
           onUserStart={() => setTouched(true)}
@@ -213,7 +231,7 @@ function Viewer() {
         />
       </Canvas>
 
-      <Loader />
+      {!box && <Loader model={state.model} />}
 
       {/* Touch: the page keeps scrolling until you tap in. */}
       {coarse && !engaged && (
@@ -227,7 +245,10 @@ function Viewer() {
 
       {/* Readout */}
       <div className="pointer-events-none absolute left-3 top-3 z-20 space-y-1 sm:left-4 sm:top-4">
-        <div className={`${LABEL} text-white/85`}>PVC frame · photogrammetry</div>
+        <div className={`${LABEL} text-white/85`}>
+          {modelInfo(state.model).label}
+          {!compact && " · photogrammetry"}
+        </div>
         {box && <div className="font-mono text-[11px] tabular-nums text-white/50">{sizeReadout(box, state)}</div>}
         {box && state.grid && cell && <div className="font-mono text-[11px] tabular-nums text-white/35">grid {cell}</div>}
       </div>

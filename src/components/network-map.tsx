@@ -441,7 +441,7 @@ function Overview() {
         and what I built in the middle, and what it adds up to on the right.
       </p>
       <p className="mt-4 leading-relaxed text-[#ece8de]/70">
-        Three of the project nodes run live in your browser. Open one.
+        A few of the nodes run live in your browser. Open one.
       </p>
       <p className={`${kicker} mt-auto pt-8`}>
         <span className="text-[#ff6a2e]">●</span> Hover to trace a path · click a node to open it

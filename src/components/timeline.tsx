@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { motion, useMotionValueEvent, useScroll } from "motion/react";
 import type { TimelineEntry } from "@/content/site";
 import { Reveal } from "./reveal";
@@ -86,6 +87,14 @@ export function Timeline({ entries }: { entries: TimelineEntry[] }) {
                   </li>
                 ))}
               </ul>
+              {e.project && (
+                <Link
+                  href={`/projects/${e.project}`}
+                  className="mt-4 inline-block text-sm text-muted underline decoration-faint underline-offset-4 transition-colors hover:text-fg"
+                >
+                  See the project →
+                </Link>
+              )}
             </Reveal>
           </li>
         );

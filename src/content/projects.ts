@@ -150,50 +150,62 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: "rov-3d-vision",
-    title: "ROV Vision",
-    summary: "Turning underwater photos into 3D models you can measure — for Purdue's competition robot.",
+    slug: "rov",
+    title: "ROV",
+    summary: "Purdue IEEE ROV's underwater robot. I'm Vice President and work on its vision stack: detection, stereo depth, photospheres and 3D scans you can measure.",
     year: "2024 — Now",
     kind: "Club · Purdue IEEE ROV",
     role: "Vice President + Software Engineer",
     tags: ["Computer Vision"],
-    stack: ["Python", "OpenCV", "Open3D", "MiDaS", "COLMAP", "React Three Fiber"],
+    stack: ["Python", "OpenCV", "TensorFlow", "Open3D", "MiDaS", "COLMAP", "React Three Fiber"],
     featured: true,
     tint: "#1f2b35",
     theme: { accent: "#2a86c9" },
     links: { github: "https://github.com/purduerov/X18-CV" },
     cover: "/projects/rov/pvc-depth-map.jpg",
     demo: "rov",
-    demoNote: "The photogrammetry scan of our PVC ROV frame, in the viewer I built for the team. Measure between any two points, calibrate off one length you know so everything reads in real cm, or slice it open along any axis.",
+    demoNote: "Two photogrammetry scans in the viewer I built for the team: our PVC rig on a lecture hall floor, and a separate scan of the PVC ROV frame. Switch scans in the panel, measure between any two points, calibrate off one length you know so everything reads in real cm, or slice it open along any axis.",
     stats: [
       { label: "Detection accuracy", value: "92.6%" },
       { label: "Depth error", value: "−18%" },
     ],
     sections: [
       {
+        heading: "The team",
+        body: [
+          "Purdue IEEE ROV builds an underwater robot for the MATE ROV competition. I'm the club's Vice President and a software engineer on the team, and I work on the vision stack for the robot.",
+        ],
+      },
+      {
         heading: "The problem",
         body: [
-          "At the MATE ROV competition, a lot of tasks come down to measuring things you can only see through a camera — underwater, through murky water and a fisheye lens. Eyeballing it from a video feed loses points.",
+          "At the MATE ROV competition, a lot of tasks come down to measuring things you can only see through a camera: underwater, through murky water and a fisheye lens. Eyeballing it from a video feed loses points.",
         ],
       },
       {
-        heading: "What I built",
+        heading: "Seeing underwater",
+        body: [
+          "The vision stack is a team effort. Our real-time underwater object detection pipeline, built on OpenCV and TensorFlow, reaches 92.6% accuracy, including a YOLO model that classifies three species of crab for a competition task.",
+          "On the depth side, I engineered a stereo vision approach that cut depth-estimation error by 18%, and built a 360° photosphere stitching method for immersive underwater views.",
+        ],
+      },
+      {
+        heading: "From photos to geometry",
         body: [
           "A pipeline that turns what the ROV sees into geometry. Photos go through photogrammetry (Reality Capture and COLMAP) to produce a textured mesh; single frames go through MiDaS monocular depth estimation and get back-projected into point clouds with Open3D.",
-          "I engineered a stereo vision approach that cut depth-estimation error by 18%, built a 360° photosphere stitching method for immersive underwater views, and wrote the 3D viewer above: a React Three Fiber app with scale calibration, a measure tool and clipping planes so the pilot can pull real-world dimensions straight off a scan.",
         ],
       },
       {
-        heading: "With the team",
+        heading: "The 3D viewer",
         body: [
-          "The vision stack is a team effort. Alongside my 3D work, our real-time underwater object detection pipeline — including a YOLO model that classifies three species of crab for a competition task — reaches 92.6% accuracy.",
+          "I wrote the viewer above: a React Three Fiber app with scale calibration, a measure tool and clipping planes so the pilot can pull real-world dimensions straight off a scan. It opens on the Reality Capture scan of our PVC rig in a lecture hall, the model the viewer was first built around, and can switch to a separate scan of the PVC frame.",
         ],
       },
     ],
     gallery: [
       { src: "/projects/rov/pvc-input-photo.jpg", alt: "Photo of the PVC ROV frame", caption: "Input: one photo of the PVC frame.", ratio: "3 / 4" },
-      { src: "/projects/rov/pvc-depth-map.jpg", alt: "MiDaS depth map of the PVC frame", caption: "Output: MiDaS depth estimate — brighter is closer. Back-projected, this becomes a point cloud.", ratio: "3 / 4" },
-      { src: "/projects/rov/pointcloud-tanay.png", alt: "Depth render of Tanay", caption: "Same pipeline on people — a quick sanity check that the depth ordering holds up.", ratio: "3 / 4", contain: true },
+      { src: "/projects/rov/pvc-depth-map.jpg", alt: "MiDaS depth map of the PVC frame", caption: "Output: MiDaS depth estimate, brighter is closer. Back-projected, this becomes a point cloud.", ratio: "3 / 4" },
+      { src: "/projects/rov/pointcloud-tanay.png", alt: "Depth render of Tanay", caption: "Same pipeline on people: a quick sanity check that the depth ordering holds up.", ratio: "3 / 4", contain: true },
       { src: "/projects/rov/crab-competition.jpg", alt: "Crab detection competition image", caption: "The team's crab-species detection task from competition.", ratio: "1 / 1", contain: true },
     ],
   },

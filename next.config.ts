@@ -18,13 +18,17 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_BUILD_SHA: gitSha(),
     NEXT_PUBLIC_BUILD_DATE: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
   },
+  // Renamed projects keep their old links: ROV Vision and the IEEE ROV club
+  // became one ROV project, and Paper Trader is now QuantLab.
+  async redirects() {
+    return [
+      { source: "/projects/rov-3d-vision", destination: "/projects/rov", permanent: true },
+      { source: "/projects/paper-trader", destination: "/projects/quantlab", permanent: true },
+    ];
+  },
   // The TanayOS demo is a static export with folder-style routes
   // (agents/index.html). Map extension-less URLs onto those files so reloads
   // and deep links inside the demo work.
-  // Paper Trader was renamed QuantLab; keep old links working.
-  async redirects() {
-    return [{ source: "/projects/paper-trader", destination: "/projects/quantlab", permanent: true }];
-  },
   async rewrites() {
     return [
       { source: "/demos/tanayos", destination: "/demos/tanayos/index.html" },
