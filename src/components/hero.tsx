@@ -157,7 +157,7 @@ export function Hero() {
           <div className="mt-8 grid gap-6 border-t border-line pt-6 sm:mt-12 sm:grid-cols-[1fr_auto] sm:items-end">
             <p
               style={{ animationDelay: "0.8s" }}
-              className="hero-fade-up max-w-xl text-lg leading-snug text-muted sm:text-xl"
+              className="hero-fade-up hero-tagline max-w-xl text-lg leading-snug text-muted sm:text-xl"
             >
               {site.tagline}
             </p>

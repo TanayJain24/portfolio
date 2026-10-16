@@ -266,6 +266,19 @@ header:has(> nav) {
 .hero-fade-up {
   animation: hero-fade-up 1s var(--ease-out) backwards;
 }
+/* On phones the tagline is the largest thing on screen (the page's LCP), so it
+   rises into place already visible instead of fading in late. */
+@media (max-width: 767px) {
+  .hero-tagline {
+    animation: hero-slide 0.9s var(--ease-out) backwards;
+    animation-delay: 0.2s !important;
+  }
+}
+@keyframes hero-slide {
+  from {
+    transform: translateY(12px);
+  }
+}
 @keyframes hero-rise {
   from {
     transform: translateY(105%);

@@ -73,6 +73,10 @@ const describe = (d: Day) =>
 export function Contributions() {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-10% 0px" });
+  // The 371 cells are most of the home page's HTML, so they're only built in
+  // the browser once the graph is close; a block of the same size holds the
+  // space until then.
+  const near = useInView(ref, { once: true, margin: "800px 0px" });
 
   const [active, setActive] = useState(days.length - 1); // roving tab stop
   const [tip, setTip] = useState<{ i: number; x: number; y: number } | null>(null);
@@ -144,7 +148,14 @@ export function Contributions() {
             </span>
           ))}
 
-          {days.map((d, i) => (
+          {!near && (
+            <span
+              aria-hidden
+              className="[aspect-ratio:var(--m)/7] sm:[aspect-ratio:var(--n)/7]"
+              style={{ gridRow: "2 / span 7", gridColumn: "2 / -1" }}
+            />
+          )}
+          {near && days.map((d, i) => (
             <span
               key={d.date}
               data-i={i}
