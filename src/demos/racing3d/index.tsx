@@ -969,7 +969,7 @@ export default function RacingReplay3D() {
 
   const followed = replay?.cars[hud.follow];
   const lapText = !followed
-    ? "—"
+    ? "-"
     : hud.t >= followed.end
       ? followed.crashed
         ? "Off track"

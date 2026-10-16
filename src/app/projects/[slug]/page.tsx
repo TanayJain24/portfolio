@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
   const project = getProject(slug);
   if (!project) return {};
   const url = `/projects/${slug}`;
-  const title = `${project.title} — ${site.name}`;
+  const title = `${project.title} | ${site.name}`;
   return {
     title: project.title,
     description: project.summary,
@@ -91,10 +91,10 @@ async function ProjectContent({ params }: { params: Promise<{ slug: string }> })
                   ))}
                   {project.privateSource && (
                     <a href={`mailto:${site.email}?subject=${encodeURIComponent(project.title)}`} className="w-fit text-muted underline-offset-4 hover:text-fg hover:underline">
-                      Source private — ask me
+                      Source private, ask me
                     </a>
                   )}
-                  {!links.length && !project.privateSource && <span className="text-muted">—</span>}
+                  {!links.length && !project.privateSource && <span className="text-muted">-</span>}
                 </dd>
               </div>
             </dl>

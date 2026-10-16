@@ -40,7 +40,7 @@ export const projects: Project[] = [
     summary: "Neural-network drivers that teach themselves to race, from crashing in generation 1 to a standing-start lap within 0.2 s of TORCS's fastest expert bot.",
     year: "2026",
     kind: "Personal",
-    role: "Solo — research & engineering",
+    role: "Solo: research & engineering",
     tags: ["AI", "Simulation"],
     stack: ["Python", "NumPy", "TORCS", "Docker", "TypeScript"],
     featured: true,
@@ -60,7 +60,7 @@ export const projects: Project[] = [
       {
         heading: "The question",
         body: [
-          "Can you get a car to drive well without ever telling it how? No reward shaping from a human driver, no labeled data — just a population of tiny neural networks, a fitness score, and evolution.",
+          "Can you get a car to drive well without ever telling it how? No reward shaping from a human driver, no labeled data, just a population of tiny neural networks, a fitness score, and evolution.",
           "And the harder question: does the driver actually learn to drive, or does it just memorize one track?",
         ],
       },
@@ -68,8 +68,8 @@ export const projects: Project[] = [
         heading: "What I built",
         body: [
           "A 2D top-down simulator where 100 cars, each driven by a 15→16→16→3 network (579 weights), race at once. Each car sees the world through rangefinder sensors and outputs steering, throttle and brake. After every generation the best drivers breed the next one.",
-          "The physics is a kinematic bicycle model vectorized across the whole population in a single NumPy call, and the networks run as one batched einsum per layer — so a generation of 100 cars costs about as much as one. I tested the physics against highway-env to 1e-9.",
-          "I implemented four algorithms side by side — a classic genetic algorithm, MAP-Elites, NEAT, and a 'layer evolution' mode where networks can add and remove layers. Layer evolution ended up deleting every hidden layer: the best driver is a direct sensors→controls network with just 48 parameters, and it finishes 21 of 24 tracks it has never seen. That's the driver you can switch to in the demo.",
+          "The physics is a kinematic bicycle model vectorized across the whole population in a single NumPy call, and the networks run as one batched einsum per layer, so a generation of 100 cars costs about as much as one. I tested the physics against highway-env to 1e-9.",
+          "I implemented four algorithms side by side: a classic genetic algorithm, MAP-Elites, NEAT, and a 'layer evolution' mode where networks can add and remove layers. Layer evolution ended up deleting every hidden layer: the best driver is a direct sensors→controls network with just 48 parameters, and it finishes 21 of 24 tracks it has never seen. That's the driver you can switch to in the demo.",
         ],
       },
       {
@@ -81,7 +81,7 @@ export const projects: Project[] = [
       {
         heading: "Going 3D",
         body: [
-          "The successor, Evo Racing Sim, plugs the same evolution core into TORCS — a full 3D racing simulator — running in six Docker containers on Apple Silicon and talking to Python over UDP at about 110× real time. A generation of 100 full laps takes ~30 seconds.",
+          "The successor, Evo Racing Sim, plugs the same evolution core into TORCS, a full 3D racing simulator, running in six Docker containers on Apple Silicon and talking to Python over UDP at about 110× real time. A generation of 100 full laps takes ~30 seconds.",
           "Drivers get 19 rangefinders plus rpm and gear, control the gearbox themselves, and are scored on sector times. By generation 157 the evolved AI ran a 46.91s standing-start lap on g-track-1, beating TORCS's built-in berniw2 bot (50.41s) and within a tenth of berniw (46.82s). A later run kept going to generation 912, which laps g-track-1 in 44.77 s from a standing start: faster than three of TORCS's four expert bots and 0.19 s off the fastest, olethros (44.58 s). There's also a mode where you race a ghost of the best AI yourself.",
         ],
       },
@@ -106,7 +106,7 @@ export const projects: Project[] = [
     summary: "My personal AI command center: one chat box, multi-agent underneath. A local model routes each message to Claude Code, Gemini or my own data.",
     year: "2026",
     kind: "Personal",
-    role: "Solo — design & engineering",
+    role: "Solo: design & engineering",
     tags: ["AI", "Web"],
     stack: ["Next.js", "FastAPI", "Ollama", "Claude Code", "Gemini", "SQLite", "WebSockets"],
     featured: true,
@@ -140,7 +140,7 @@ export const projects: Project[] = [
       {
         heading: "The details",
         body: [
-          "A FastAPI + SQLite backend with a WebSocket event bus drives the UI. Nine integrations — calendar, mail, to-dos, deadlines, deploys, a morning briefing, memory and a self-diagnostic 'doctor'. A usage monitor tracks tokens over rolling 5-hour and 7-day windows and warns at 80% and 90%.",
+          "A FastAPI + SQLite backend with a WebSocket event bus drives the UI. Nine integrations: calendar, mail, to-dos, deadlines, deploys, a morning briefing, memory and a self-diagnostic 'doctor'. A usage monitor tracks tokens over rolling 5-hour and 7-day windows and warns at 80% and 90%.",
           "It runs always-on as macOS LaunchAgents, installs as a PWA on my phone, and has a Chrome side-panel extension for checking fixes in place. 373 pytest tests keep it honest.",
         ],
       },
@@ -154,7 +154,7 @@ export const projects: Project[] = [
     slug: "rov",
     title: "ROV",
     summary: "Purdue IEEE ROV's underwater robot. I'm Vice President and work on its vision stack: detection, stereo depth, photospheres and 3D scans you can measure.",
-    year: "2024 — Now",
+    year: "2024 - Now",
     kind: "Club · Purdue IEEE ROV",
     role: "Vice President + Software Engineer",
     tags: ["Computer Vision"],
@@ -213,8 +213,8 @@ export const projects: Project[] = [
   {
     slug: "pantheon",
     title: "Pantheon",
-    summary: "Competitive extracurricular programs for K-12 schools — debate, DECA, Model UN and more. I'm the CTO.",
-    year: "2024 — Now",
+    summary: "Competitive extracurricular programs for K-12 schools: debate, DECA, Model UN and more. I'm the CTO.",
+    year: "2024 - Now",
     kind: "Company",
     role: "Chief Technology Officer",
     tags: ["Company", "Web"],
@@ -224,12 +224,12 @@ export const projects: Project[] = [
     links: { live: "https://pantheonprep.com" },
     cover: "/projects/pantheon/students.jpg",
     demo: "pantheon",
-    demoNote: "A tour of the public site, pantheonprep.com — the product itself is private. Hover to pause, or jump between pages.",
+    demoNote: "A tour of the public site, pantheonprep.com. The product itself is private. Hover to pause, or jump between pages.",
     sections: [
       {
         heading: "What Pantheon does",
         body: [
-          "Pantheon partners with K-12 schools to build and run competitive extracurricular programs — debate, DECA, FBLA, Model UN, Science Olympiad and chess — led by people who have actually competed at the top level.",
+          "Pantheon partners with K-12 schools to build and run competitive extracurricular programs (debate, DECA, FBLA, Model UN, Science Olympiad and chess), led by people who have actually competed at the top level.",
         ],
       },
       {
@@ -237,7 +237,7 @@ export const projects: Project[] = [
         body: [
           "As CTO I lead a 5-person team building the edtech platform that schools, coaches and students use: Next.js and TypeScript on Vercel with a Supabase backend. It serves 12,000+ users across 50+ high schools.",
           "I cut load times by combining each page's data into one request and splitting bundles; in load tests at 500 concurrent users, server responses stay under 30 ms. Every endpoint has Redis-backed rate limiting (Upstash), with role-based access and FERPA/COPPA privacy safeguards on top.",
-          "The product itself is private, so this page sticks to what's public — visit pantheonprep.com to see it.",
+          "The product itself is private, so this page sticks to what's public: visit pantheonprep.com to see it.",
         ],
       },
     ],
@@ -268,7 +268,7 @@ export const projects: Project[] = [
         heading: "Keeping it honest",
         body: [
           "Most backtests lie, usually by accident: they peek at future data or get tuned until they look good. QuantLab is built so it's hard to fool yourself.",
-          "Strategy families evolve on 2020–2023 data only; 2024 onward is held out for testing. Finalists have to pass statistical gates — probability of backtest overfitting and a deflated Sharpe ratio — before they're compared against simply holding VOO.",
+          "Strategy families evolve on 2020–2023 data only; 2024 onward is held out for testing. Finalists have to pass statistical gates (probability of backtest overfitting and a deflated Sharpe ratio) before they're compared against simply holding VOO.",
           "An audit script checks every model for lookahead bias and pricing errors, option pricing is calibrated against real quotes, and runs are pinned to be exactly reproducible. Each (starting cash, start date) pair is its own fresh simulation, since a small account can't take some trades at all.",
         ],
       },

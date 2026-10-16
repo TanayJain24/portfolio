@@ -39,7 +39,7 @@ export const network: NetNode[] = [
     to: ["apple", "rov", "boundary", "pantheon"],
     kicker: "Input · Academic",
     body: "B.S. in Artificial Intelligence & Computer Science at Purdue, with a minor in Business Economics. Graduating May 2028.",
-    points: ["Data structures, linear algebra, discrete math", "Quantum computing", "VIP research — autonomous motorsports"],
+    points: ["Data structures, linear algebra, discrete math", "Quantum computing", "VIP research: autonomous motorsports"],
   },
   {
     id: "industry",
@@ -102,7 +102,7 @@ export const network: NetNode[] = [
     layer: "capability",
     to: ["out"],
     kicker: "Feature · Simulation",
-    body: "Physics, sensors and geometry — racing simulators, photogrammetry, stereo depth and point clouds you can measure.",
+    body: "Physics, sensors and geometry: racing simulators, photogrammetry, stereo depth and point clouds you can measure.",
     points: ["Vehicle dynamics + raycast sensors", "Stereo depth, photogrammetry, point clouds", "Three.js, Unity, TORCS"],
   },
 
@@ -114,7 +114,7 @@ export const network: NetNode[] = [
     weight: 1.35,
     to: [],
     kicker: "Output",
-    body: "Everything to the left, collapsed to one prediction: an engineer who builds software that learns, sees and ships — and brings a demo.",
+    body: "Everything to the left, collapsed to one prediction: an engineer who builds software that learns, sees and ships, and brings a demo.",
   },
 ];
 

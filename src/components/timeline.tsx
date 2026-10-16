@@ -75,7 +75,7 @@ export function Timeline({ entries }: { entries: TimelineEntry[] }) {
             </Reveal>
             <Reveal className="mt-1 sm:mt-0">
               <h4 className="text-xl font-medium tracking-tight">
-                {e.org} <span className="text-muted">— {e.title}</span>
+                {e.org} <span className="text-muted">· {e.title}</span>
               </h4>
               <p className="label mt-1 normal-case tracking-normal">
                 {e.kind === "education" ? `Education · ${e.place}` : e.place}

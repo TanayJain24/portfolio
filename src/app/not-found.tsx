@@ -96,7 +96,7 @@ export default function NotFound() {
         This page went <span className="font-serif font-normal italic">off track.</span>
       </h1>
       <p className="mt-6 max-w-xl text-lg leading-snug text-muted sm:text-xl">
-        The link you followed doesn&apos;t lead anywhere. Generation 1 never finished a lap either — the later ones did.
+        The link you followed doesn&apos;t lead anywhere. Generation 1 never finished a lap either. The later ones did.
       </p>
       <div className="mt-10 flex flex-wrap gap-3">
         <Link href="/" className="rounded-full bg-fg px-6 py-3.5 text-[15px] text-bg transition-opacity hover:opacity-85">

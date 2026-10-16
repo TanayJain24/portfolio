@@ -22,7 +22,7 @@ const mono = JetBrains_Mono({ variable: "--font-jetbrains-mono", subsets: ["lati
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: `${site.name} — ${site.role}`, template: `%s — ${site.name}` },
+  title: { default: `${site.name} | ${site.role}`, template: `%s | ${site.name}` },
   description: site.tagline,
   // The home page's; every other route sets its own canonical.
   alternates: { canonical: "/" },

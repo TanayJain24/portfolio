@@ -18,7 +18,7 @@ export default function Home() {
         <div className="mx-auto max-w-[1500px]">
           <div className="mx-auto flex max-w-[1400px] flex-wrap items-end justify-between gap-6 px-2 pb-8 sm:px-4">
             <Reveal>
-              <span className="label">01 — Architecture</span>
+              <span className="label">01 · Architecture</span>
               <h2 className="mt-4 text-5xl font-medium tracking-[-0.045em] sm:text-7xl">
                 argmax<span className="text-faint">(</span>
                 <span className="font-serif font-normal italic">Tanay</span>
@@ -38,7 +38,7 @@ export default function Home() {
       <section id="about" className="scroll-mt-16 border-t border-line px-5 py-[14vh] sm:px-10">
         <div className="mx-auto grid max-w-[1400px] gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-24">
           <Reveal className="lg:sticky lg:top-28 lg:self-start">
-            <span className="label">03 — About</span>
+            <span className="label">03 · About</span>
             <div className="relative mt-6 aspect-[4/5] w-full max-w-sm overflow-hidden rounded-3xl bg-surface">
               <Image
                 src="/me.jpg"
@@ -116,7 +116,7 @@ export default function Home() {
       <section id="contact" className="px-5 pb-[16vh] pt-[10vh] sm:px-10">
         <div className="mx-auto max-w-[1400px]">
           <Reveal>
-            <span className="label">04 — Contact</span>
+            <span className="label">04 · Contact</span>
             <h2 className="mt-6 text-[clamp(3.5rem,11vw,10rem)] font-medium leading-[0.9] tracking-[-0.055em]">
               Let&apos;s build
               <br />

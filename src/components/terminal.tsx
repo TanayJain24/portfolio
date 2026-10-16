@@ -114,7 +114,7 @@ const welcome = (): Line[] => [
     id: lineId++,
     node: (
       <span className="text-muted">
-        {site.name} — {site.role}. Type <span className="text-fg">help</span> to see what you can do,{" "}
+        {site.name}, {site.role}. Type <span className="text-fg">help</span> to see what you can do,{" "}
         <span className="text-fg">esc</span> to close.
       </span>
     ),
@@ -208,7 +208,7 @@ export function Terminal() {
           </span>
         ) : (
           <span>
-            Couldn&apos;t reach the clipboard — write to{" "}
+            Couldn&apos;t reach the clipboard, write to{" "}
             <a className="text-accent underline underline-offset-2" href={`mailto:${site.email}`}>
               {site.email}
             </a>
@@ -254,7 +254,7 @@ export function Terminal() {
         print(
           "guest",
           <span className="text-muted">
-            This site belongs to {site.name} — {site.role}. Try <span className="text-fg">about</span>.
+            This site belongs to {site.name}, {site.role}. Try <span className="text-fg">about</span>.
           </span>,
         );
         break;
@@ -281,7 +281,7 @@ export function Terminal() {
         break;
       case "open": {
         const target = arg.toLowerCase();
-        if (!target) return print(<span>usage: open &lt;project&gt; — try <span className="text-fg">ls</span></span>);
+        if (!target) return print(<span>usage: open &lt;project&gt; (try <span className="text-fg">ls</span>)</span>);
         if (target === "resume" || target === "resume.pdf") return run("resume");
         if (target === "github" || target === "linkedin") return run(target);
         const p = findProject(target);
@@ -313,7 +313,7 @@ export function Terminal() {
       }
       case "cat":
         if (/^resume(\.pdf)?$/i.test(arg)) return run("resume");
-        print(<span className="text-accent">cat: {arg || "missing file"}: No such file — try cat resume</span>);
+        print(<span className="text-accent">cat: {arg || "missing file"}: No such file. Try cat resume</span>);
         break;
       case "resume":
         print(<span className="text-muted">opening {site.resume} …</span>);
@@ -341,7 +341,7 @@ export function Terminal() {
                   e.period,
                   <span key="t">
                     <span className="text-fg">{e.org}</span>
-                    <span className="text-muted"> — {e.title}, {e.place}</span>
+                    <span className="text-muted"> · {e.title}, {e.place}</span>
                   </span>,
                 ],
               ]}
@@ -468,7 +468,7 @@ export function Terminal() {
       default:
         print(
           <span>
-            command not found: <span className="text-accent">{cmd}</span> — try <span className="text-fg">help</span>
+            command not found: <span className="text-accent">{cmd}</span>. Try <span className="text-fg">help</span>
           </span>,
         );
     }
@@ -594,7 +594,7 @@ export function Terminal() {
           >
             <div className="flex items-center justify-between gap-4 border-b border-line px-4 py-2 sm:px-6">
               <span className="label truncate normal-case tracking-normal">
-                guest@{HOST} — ~
+                guest@{HOST}: ~
               </span>
               <div className="flex items-center gap-1">
                 <button

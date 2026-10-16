@@ -99,7 +99,7 @@ export function Hero() {
                 outer one's opacity from scroll (as a WAAPI animation, which
                 would override a CSS animation on the same element). */}
             <span className="hero-fade block" style={{ animationDelay: "1.6s" }}>
-              <span className="text-fg">fig. 1</span> — me, from one photo · {count} pts
+              <span className="text-fg">fig. 1</span>: me, from one photo · {count} pts
             </span>
           </motion.p>
         </div>
@@ -140,7 +140,7 @@ export function Hero() {
                 className="label pointer-events-none absolute bottom-[16%] right-full mr-4 whitespace-nowrap text-[0.62rem] leading-relaxed"
               >
                 <span className="hero-fade block" style={{ animationDelay: "1.6s" }}>
-                  <span className="text-fg">fig. 1</span> — me, from one photo
+                  <span className="text-fg">fig. 1</span>: me, from one photo
                   <br />
                   MiDaS depth → {count} pts
                   <br />

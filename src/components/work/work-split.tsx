@@ -21,7 +21,7 @@ export function WorkSplit({ featured, rest }: { featured: Project[]; rest: Proje
       <div className="mx-auto max-w-[1400px] px-5 sm:px-10">
         <div className="flex items-end justify-between gap-6">
           <Reveal>
-            <span className="label">02 — Selected work</span>
+            <span className="label">02 · Selected work</span>
             <h2 className="mt-4 text-5xl font-medium tracking-[-0.045em] sm:text-7xl">
               Things I&apos;ve <span className="font-serif font-normal italic">shipped</span>
             </h2>
@@ -61,7 +61,7 @@ export function WorkSplit({ featured, rest }: { featured: Project[]; rest: Proje
                   {p.demo ? (
                     <>
                       <span className="size-1.5 animate-pulse rounded-full bg-accent" />
-                      {p.demo === "pantheon" ? "Tour" : "Live"} — {p.title}
+                      {p.demo === "pantheon" ? "Tour" : "Live"} · {p.title}
                     </>
                   ) : (
                     p.title
@@ -121,7 +121,7 @@ function Chapter({
         className="max-lg:!opacity-100"
       >
         <p className="label">
-          {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")} — {p.kind}
+          {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")} · {p.kind}
         </p>
         <h3 className="mt-4 text-5xl font-medium leading-[0.95] tracking-[-0.045em] xl:text-6xl">
           <SharedTitle slug={p.slug}>
@@ -132,7 +132,7 @@ function Chapter({
           <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-accent/10 px-3.5 py-1.5 font-mono text-xs uppercase tracking-[0.08em] text-accent">
             <span className="size-1.5 animate-pulse rounded-full bg-accent" />
             {demoLabel(p)}
-            <span className="hidden lg:inline"> — {p.demo === "pantheon" ? "playing" : "it\u2019s running"} →</span>
+            <span className="hidden lg:inline"> · {p.demo === "pantheon" ? "playing" : "it\u2019s running"} →</span>
           </span>
         )}
         <p className="mt-5 max-w-md text-lg leading-snug text-muted">{p.summary}</p>

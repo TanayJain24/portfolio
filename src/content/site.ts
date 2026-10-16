@@ -21,7 +21,7 @@ export const site = {
   about: [
     "I'm a junior at Purdue studying Artificial Intelligence and Computer Science, with a minor in Business Economics. This summer I was a software engineering intern at Apple, working on AI video generation for an internal platform with 200K+ users.",
     "Outside class I'm the Vice President of Purdue IEEE ROV, where I work on the vision stack for our underwater robot, and the CTO of Pantheon, which runs competitive extracurricular programs for K-12 schools.",
-    "I'm from Fremont, CA. I'm happiest when a project has a number I can push — accuracy, lap time, latency — and a demo I can show someone.",
+    "I'm from Fremont, CA. I'm happiest when a project has a number I can push (accuracy, lap time, latency) and a demo I can show someone.",
   ],
 };
 
@@ -44,11 +44,11 @@ export const experience: Experience[] = [
     points: [
       "Built and productionized scalable AI video generation, making end-to-end workflows 4× faster on an internal platform serving 200K+ users.",
       "Integrated 15+ HeyGen APIs and 20 generation controls across avatars, voices, rendering and video quality.",
-      "Worked with HeyGen to define Apple's API requirements — evaluated 12 capabilities and helped shape their roadmap.",
+      "Worked with HeyGen to define Apple's API requirements: evaluated 12 capabilities and helped shape their roadmap.",
     ],
   },
   {
-    period: "2024 — Now",
+    period: "2024 - Now",
     title: "Chief Technology Officer",
     org: "Pantheon",
     place: "pantheonprep.com",
@@ -59,7 +59,7 @@ export const experience: Experience[] = [
     ],
   },
   {
-    period: "2024 — Now",
+    period: "2024 - Now",
     title: "Vice President + Software Engineer",
     org: "Purdue IEEE ROV",
     place: "West Lafayette, IN",
@@ -71,7 +71,7 @@ export const experience: Experience[] = [
     project: "rov",
   },
   {
-    period: "2025 — 2026",
+    period: "2025 - 2026",
     title: "Software Engineer",
     org: "R&D Venture Studio",
     place: "Remote",

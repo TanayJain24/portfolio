@@ -78,8 +78,8 @@ function lerpAngle(a: number, b: number, t: number): number {
   return a + d * t;
 }
 
-const fmtInt = (v: number | null | undefined) => (v == null ? "—" : Math.round(v).toLocaleString("en-US"));
-const fmtSec = (v: number | null | undefined) => (v == null ? "—" : `${v.toFixed(1)}s`);
+const fmtInt = (v: number | null | undefined) => (v == null ? "-" : Math.round(v).toLocaleString("en-US"));
+const fmtSec = (v: number | null | undefined) => (v == null ? "-" : `${v.toFixed(1)}s`);
 
 export default function RacingDemo({
   initialMode = "evolve",
