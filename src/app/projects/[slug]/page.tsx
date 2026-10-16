@@ -102,32 +102,35 @@ async function ProjectContent({ params }: { params: Promise<{ slug: string }> })
         </header>
       </div>
 
-      <div className="mx-auto mt-16 max-w-[1500px] px-3 sm:px-6">
-        {project.demo ? (
-          <figure>
+      {/* Projects without a demo or a cover image go straight to the write-up. */}
+      {(project.demo || project.cover) && (
+        <div className="mx-auto mt-16 max-w-[1500px] px-3 sm:px-6">
+          {project.demo ? (
+            <figure>
+              <SharedMedia slug={project.slug}>
+                <div
+                  className="relative h-[78svh] min-h-[480px] overflow-hidden rounded-[28px] text-white sm:rounded-[36px] md:h-auto md:aspect-[16/9] md:min-h-0"
+                  style={{ backgroundColor: project.tint }}
+                >
+                  <DemoEmbed id={project.demo} />
+                </div>
+              </SharedMedia>
+              {project.demoNote && (
+                <figcaption className="mx-auto mt-4 flex max-w-[1400px] gap-3 px-2 text-sm text-muted sm:px-4">
+                  <span className="label shrink-0 pt-0.5 text-accent">{project.demo === "pantheon" ? "Tour" : "Live"}</span>
+                  {project.demoNote}
+                </figcaption>
+              )}
+            </figure>
+          ) : (
             <SharedMedia slug={project.slug}>
-              <div
-                className="relative h-[78svh] min-h-[480px] overflow-hidden rounded-[28px] text-white sm:rounded-[36px] md:h-auto md:aspect-[16/9] md:min-h-0"
-                style={{ backgroundColor: project.tint }}
-              >
-                <DemoEmbed id={project.demo} />
+              <div className="aspect-[16/9] overflow-hidden rounded-[28px] sm:rounded-[36px]" style={{ backgroundColor: project.tint }}>
+                <ProjectVisual project={project} priority />
               </div>
             </SharedMedia>
-            {project.demoNote && (
-              <figcaption className="mx-auto mt-4 flex max-w-[1400px] gap-3 px-2 text-sm text-muted sm:px-4">
-                <span className="label shrink-0 pt-0.5 text-accent">{project.demo === "pantheon" ? "Tour" : "Live"}</span>
-                {project.demoNote}
-              </figcaption>
-            )}
-          </figure>
-        ) : (
-          <SharedMedia slug={project.slug}>
-            <div className="aspect-[16/9] overflow-hidden rounded-[28px] sm:rounded-[36px]" style={{ backgroundColor: project.tint }}>
-              <ProjectVisual project={project} priority />
-            </div>
-          </SharedMedia>
-        )}
-      </div>
+          )}
+        </div>
+      )}
 
       {project.stats && (
         <div className="mx-auto mt-20 flex max-w-[1400px] flex-wrap gap-x-20 gap-y-8 px-5 sm:px-10">
