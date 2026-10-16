@@ -7,7 +7,7 @@ export const site = {
   location: "West Lafayette, IN",
   timezone: "America/Indiana/Indianapolis",
   school: "Purdue University",
-  url: "https://tanay-jain.com",
+  url: "https://etanayjain.com",
   email: "jain729@purdue.edu",
   resume: "/resume.pdf",
   github: "https://github.com/TanayJain24",
