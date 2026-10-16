@@ -23,7 +23,8 @@ import {
   type RefObject,
 } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Grid } from "@react-three/drei";
+import { Grid, Line } from "@react-three/drei";
+import type { LineSegments2 } from "three-stdlib";
 import { cubicBezier } from "motion/react";
 import * as THREE from "three";
 import { EASE } from "@/components/reveal";
@@ -235,6 +236,7 @@ type Control = {
   phi: Record<View, number>; // elevation angle
   dragging: boolean;
   reduced: boolean;
+  rays: boolean;
 };
 
 const HOLD = 1.5; // s to keep watching a car after its run ends
@@ -478,6 +480,143 @@ function Cars({
   );
 }
 
+/* ----------------------------------------------------------------------------
+ * Rangefinders: what the network sees
+ * ------------------------------------------------------------------------- */
+
+// Evo Racing Sim's SensorConfig: SCR track-edge rangefinders, degrees from the car's heading,
+// swept clockwise from its left (-90) to its right (+90), 200 m max. The replay doesn't log the
+// readings, so they're re-measured here the same way TORCS does: distance from the car to the
+// track's edges along each ray.
+const RAY_DEG = [-90, -75, -60, -45, -30, -20, -15, -10, -5, 0, 5, 10, 15, 20, 30, 45, 60, 75, 90];
+const RAY_RANGE = 200;
+const RAY_LIFT = 0.7; // sensor height above the road
+const _rayPose = newPose();
+const _near = new THREE.Color(ACCENT);
+const _far = new THREE.Color("#f6f3ec");
+const _c = new THREE.Color();
+const _m = new THREE.Matrix4();
+
+function Rays({ R, ctlRef }: { R: Replay; ctlRef: RefObject<Control> }) {
+  const T = R.track;
+  const n = RAY_DEG.length;
+  // both track edges as 2D polylines (maths coordinates) plus their height
+  const edges = useMemo(() => {
+    const e = { lx: new Float32Array(T.n), ly: new Float32Array(T.n), lz: new Float32Array(T.n), rx: new Float32Array(T.n), ry: new Float32Array(T.n), rz: new Float32Array(T.n) };
+    const w = T.halfWidth;
+    for (let i = 0; i < T.n; i++) {
+      const nx = -Math.sin(T.heading[i]);
+      const ny = Math.cos(T.heading[i]);
+      const dz = w * Math.tan(T.bank[i]);
+      e.lx[i] = T.x[i] + nx * w;
+      e.ly[i] = T.y[i] + ny * w;
+      e.lz[i] = T.z[i] + dz;
+      e.rx[i] = T.x[i] - nx * w;
+      e.ry[i] = T.y[i] - ny * w;
+      e.rz[i] = T.z[i] - dz;
+    }
+    return e;
+  }, [T]);
+  const init = useMemo(
+    () => ({
+      points: Array.from({ length: n * 2 }, () => [0, 0, 0] as [number, number, number]),
+      colors: Array.from({ length: n * 2 }, () => [1, 1, 1] as [number, number, number]),
+    }),
+    [n],
+  );
+  const pos = useMemo(() => new Float32Array(n * 6), [n]);
+  const col = useMemo(() => new Float32Array(n * 6), [n]);
+  const group = useRef<THREE.Group>(null);
+  const line = useRef<LineSegments2>(null);
+  const dots = useRef<THREE.InstancedMesh>(null);
+
+  useFrame(() => {
+    const c = ctlRef.current;
+    const car = R.cars[c.follow];
+    const g = group.current;
+    if (!g) return;
+    // only while the network is driving, and only when the car is on the road (TORCS reports
+    // no readings off it)
+    g.visible = c.rays && c.t < car.end;
+    if (!g.visible) return;
+    carPose(R, car, c.t, _rayPose);
+    const ox = _rayPose.pos.x;
+    const oy = -_rayPose.pos.z;
+    const oz = _rayPose.pos.y + RAY_LIFT;
+    const i0 = Math.floor((((_rayPose.s % T.length) + T.length) % T.length) / T.ds) % T.n;
+    for (let k = 0; k < n; k++) {
+      const ang = _rayPose.yaw - THREE.MathUtils.degToRad(RAY_DEG[k]);
+      const dx = Math.cos(ang);
+      const dy = Math.sin(ang);
+      let best = RAY_RANGE;
+      let hz = NaN;
+      // the stretch of road a 200 m ray can reach: just behind the car to ~210 m ahead
+      for (let side = 0; side < 2; side++) {
+        const ex = side ? edges.rx : edges.lx;
+        const ey = side ? edges.ry : edges.ly;
+        const ez = side ? edges.rz : edges.lz;
+        for (let m = -5; m < 106; m++) {
+          const a = (i0 + m + T.n) % T.n;
+          const b = (a + 1) % T.n;
+          const sx = ex[b] - ex[a];
+          const sy = ey[b] - ey[a];
+          const den = dx * sy - dy * sx;
+          if (Math.abs(den) < 1e-9) continue;
+          const qx = ex[a] - ox;
+          const qy = ey[a] - oy;
+          const t = (qx * sy - qy * sx) / den; // along the ray
+          const u = (qx * dy - qy * dx) / den; // along the edge segment
+          if (t > 0 && t < best && u >= 0 && u <= 1) {
+            best = t;
+            hz = ez[a] + (ez[b] - ez[a]) * u;
+          }
+        }
+      }
+      const hx = ox + dx * best;
+      const hy = oy + dy * best;
+      const z = Number.isNaN(hz) ? oz : hz + 0.15;
+      pos.set([ox, oz, -oy, hx, z, -hy], k * 6);
+      // close edges glow in the accent, open road fades to paper
+      _c.copy(_near).lerp(_far, Math.min(best / 60, 1) ** 0.6);
+      col.set([_c.r * 0.55, _c.g * 0.55, _c.b * 0.55, _c.r, _c.g, _c.b], k * 6);
+      const d = dots.current;
+      if (d) {
+        _m.makeTranslation(hx, z, -hy);
+        d.setMatrixAt(k, _m);
+        d.setColorAt(k, _c);
+      }
+    }
+    line.current?.geometry.setPositions(pos);
+    line.current?.geometry.setColors(col);
+    const d = dots.current;
+    if (d) {
+      d.instanceMatrix.needsUpdate = true;
+      if (d.instanceColor) d.instanceColor.needsUpdate = true;
+    }
+  });
+
+  return (
+    <group ref={group} visible={false}>
+      <Line
+        ref={line}
+        points={init.points}
+        vertexColors={init.colors}
+        segments
+        lineWidth={1.4}
+        transparent
+        opacity={0.8}
+        depthWrite={false}
+        toneMapped={false}
+        frustumCulled={false}
+      />
+      <instancedMesh ref={dots} args={[undefined, undefined, n]} frustumCulled={false}>
+        <sphereGeometry args={[0.2, 10, 8]} />
+        <meshBasicMaterial toneMapped={false} />
+      </instancedMesh>
+    </group>
+  );
+}
+
 const _pose = newPose();
 const _desiredPos = new THREE.Vector3();
 const _desiredTgt = new THREE.Vector3();
@@ -590,6 +729,7 @@ type Hud = {
   speed: number;
   gear: number;
   view: View;
+  rays: boolean;
 };
 
 const fmt = (v: number) => `${v.toFixed(2)}s`;
@@ -613,8 +753,9 @@ export default function RacingReplay3D() {
     phi: { follow: 0.36, overview: 0.95 },
     dragging: false,
     reduced,
+    rays: true,
   });
-  const [hud, setHud] = useState<Hud>({ t: 0, follow: 0, pinned: false, speed: 0, gear: 0, view: reduced ? "overview" : "follow" });
+  const [hud, setHud] = useState<Hud>({ t: 0, follow: 0, pinned: false, speed: 0, gear: 0, view: reduced ? "overview" : "follow", rays: true });
 
   useEffect(() => {
     let disposed = false;
@@ -667,6 +808,7 @@ export default function RacingReplay3D() {
         speed: pose.speed,
         gear: pose.gear,
         view: c.view,
+        rays: c.rays,
       });
     }, 120);
     return () => window.clearInterval(id);
@@ -700,6 +842,11 @@ export default function RacingReplay3D() {
   const setView = (v: View) => {
     ctlRef.current.view = v;
     setHud((h) => ({ ...h, view: v }));
+  };
+  const toggleRays = () => {
+    const c = ctlRef.current;
+    c.rays = !c.rays;
+    setHud((h) => ({ ...h, rays: c.rays }));
   };
   const pick = (i: number) => {
     const c = ctlRef.current;
@@ -746,6 +893,7 @@ export default function RacingReplay3D() {
           <TrackModel T={replay.track} />
           <Rig R={replay} ctlRef={ctlRef} fadeRef={fadeRef} />
           <Cars R={replay} ctlRef={ctlRef} labelsRef={labelsRef} />
+          <Rays R={replay} ctlRef={ctlRef} />
         </Canvas>
       )}
       {replay && (
@@ -827,14 +975,27 @@ export default function RacingReplay3D() {
                 Recorded in TORCS · {replay.track.name} · {(replay.track.length / 1000).toFixed(2)} km
                 <br />
                 {hud.pinned ? "Following your pick" : "Camera follows the best car still racing"} · drag to orbit
+                {hud.rays && (
+                  <>
+                    <br />
+                    Lines: the 19 rangefinders its network sees
+                  </>
+                )}
               </span>
-              <div className="flex rounded-md border border-white/15 bg-black/20 backdrop-blur-sm" role="group" aria-label="Camera">
-                <Seg active={hud.view === "follow"} onClick={() => setView("follow")}>
-                  Chase
-                </Seg>
-                <Seg active={hud.view === "overview"} onClick={() => setView("overview")}>
-                  Track
-                </Seg>
+              <div className="flex gap-1.5">
+                <div className="flex rounded-md border border-white/15 bg-black/20 backdrop-blur-sm" role="group" aria-label="Sensors">
+                  <Seg active={hud.rays} onClick={toggleRays}>
+                    Rays
+                  </Seg>
+                </div>
+                <div className="flex rounded-md border border-white/15 bg-black/20 backdrop-blur-sm" role="group" aria-label="Camera">
+                  <Seg active={hud.view === "follow"} onClick={() => setView("follow")}>
+                    Chase
+                  </Seg>
+                  <Seg active={hud.view === "overview"} onClick={() => setView("overview")}>
+                    Track
+                  </Seg>
+                </div>
               </div>
             </div>
           </div>
