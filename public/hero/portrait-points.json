@@ -1,7 +1,18 @@
 {
   "count": 42000,
-  "scale": 0.852655,
-  "layout": "int16 xyz[count] then uint8 rgb[count]",
+  "file": "/hero/cloud-c7c4bb936a.bin.gz",
+  "bits": 12,
+  "min": [
+    -0.652704,
+    -0.852577,
+    -0.658298
+  ],
+  "max": [
+    0.645704,
+    0.706595,
+    0.47383
+  ],
+  "layout": "gzip( per axis y,x,z: int16 deltas as lo[count] + hi[count] byte planes; uint8 dlum[count] ), see scripts/pack-portrait-cloud.mjs",
   "bounds": {
     "x": [
       -0.653,

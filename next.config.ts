@@ -25,6 +25,24 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [{ source: "/projects/paper-trader", destination: "/projects/quantlab", permanent: true }];
   },
+  // Files in public/ get `max-age=0, must-revalidate` by default, so every
+  // repeat visit re-checks each one. Content-hashed files are cached forever;
+  // images and demo data, whose names get reused, for a while with background
+  // revalidation. (The TanayOS export manages its own files.)
+  async headers() {
+    const cache = (value: string) => [{ key: "Cache-Control", value }];
+    const day = "public, max-age=86400, stale-while-revalidate=604800";
+    return [
+      { source: "/hero/:file(cloud-.*)", headers: cache("public, max-age=31536000, immutable") },
+      { source: "/me.jpg", headers: cache(day) },
+      { source: "/projects/:path*\\.:ext(jpg|jpeg|png|webp|avif|gif|svg)", headers: cache(day) },
+      { source: "/demos/rov/draco/:path*", headers: cache(day) },
+      {
+        source: "/demos/:demo(racing|racing3d|rov)/:file*\\.:ext(json|glb|bin)",
+        headers: cache("public, max-age=600, stale-while-revalidate=86400"),
+      },
+    ];
+  },
   async rewrites() {
     return [
       { source: "/demos/tanayos", destination: "/demos/tanayos/index.html" },
