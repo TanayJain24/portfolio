@@ -10,7 +10,9 @@ import { EASE } from "../reveal";
 // A project's media that becomes its live demo by itself. The cover shows
 // first; once the frame is on screen the real demo mounts over it, and it
 // unmounts again when scrolled away so only one runs at a time.
-export function Playable({ project, priority }: { project: Project; priority?: boolean }) {
+// `priority` is accepted but not forwarded: on the home page this frame is far
+// below the fold, and preloading its cover competed with the hero.
+export function Playable({ project }: { project: Project; priority?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const near = useInView(ref, { margin: "10% 0px" });
   const live = !!project.demo && near;
@@ -28,7 +30,7 @@ export function Playable({ project, priority }: { project: Project; priority?: b
       style={{ backgroundColor: project.tint }}
       onPointerLeave={() => setEngaged(false)}
     >
-      <ProjectVisual project={project} priority={priority} />
+      <ProjectVisual project={project} />
       <AnimatePresence>
         {live && project.demo && (
           <motion.div

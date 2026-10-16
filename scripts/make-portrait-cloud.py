@@ -1,5 +1,6 @@
 """
-Turn public/me.jpg into the hero's point cloud (public/hero/portrait-points.bin).
+Turn public/me.jpg into the hero's point cloud (scripts/portrait-cloud/portrait-points.raw.bin;
+scripts/pack-portrait-cloud.mjs then packs it into public/hero/ for the web).
 
 Same idea as the ROV pipeline (pngTo3DPointCloud): MiDaS monocular depth ->
 back-project every pixel -> coloured point cloud. Extra steps for the web:
@@ -13,11 +14,12 @@ back-project every pixel -> coloured point cloud. Extra steps for the web:
 Binary layout (little endian), N = file_size / 9:
   [N * 3 * int16 positions][N * 3 * uint8 colours]
   position = int16 / 32767 * meta.scale  (scene units, head ~1.6 tall)
-Meta (count, scale, bounds) goes to public/hero/portrait-points.json.
+Meta (count, scale, bounds) goes next to it as portrait-points.raw.json.
 
 Rerun (any Python env with torch + timm + opencv + numpy; the ROV venv works):
   ~/TanayJain/TanayCoding/ROV/pngTo3DPointCloud/venv310/bin/python \
       scripts/make-portrait-cloud.py --work /tmp/portrait-cloud
+  node scripts/pack-portrait-cloud.mjs
 The depth map is cached in --work, so tweaking sampling is fast after the
 first run. MiDaS weights load from torch hub (~/.cache/torch/hub).
 """
@@ -82,7 +84,7 @@ def person_mask(img_rgb: np.ndarray, disp: np.ndarray) -> np.ndarray:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--image", default=str(ROOT / "public/me.jpg"))
-    ap.add_argument("--out", default=str(ROOT / "public/hero/portrait-points.bin"))
+    ap.add_argument("--out", default=str(ROOT / "scripts/portrait-cloud/portrait-points.raw.bin"))
     ap.add_argument("--work", default="/tmp/portrait-cloud", help="cache dir for depth + debug images")
     ap.add_argument("--model", default="DPT_Large")
     ap.add_argument("--points", type=int, default=42000)

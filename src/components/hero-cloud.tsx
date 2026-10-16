@@ -4,9 +4,11 @@
  * fig. 1 — the hero portrait as a live point cloud.
  *
  * public/me.jpg -> MiDaS depth -> segmented + sampled by
- * scripts/make-portrait-cloud.py into a 9-byte-per-point binary. Raw three.js
- * (no R3F) keeps this chunk small; hero.tsx loads it with next/dynamic so the
- * headline paints first.
+ * scripts/make-portrait-cloud.py, then packed by scripts/pack-portrait-cloud.mjs
+ * (12-bit positions + luminance, delta coded, gzipped: ~145 KB). Drawn with
+ * plain WebGL — one shader, one draw call — so the home page never has to
+ * download three.js (~180 KB gzipped) just for the hero. hero.tsx loads this
+ * with next/dynamic so the headline paints first.
  *
  * The canvas is full-bleed (so scattered points never hit a canvas edge); the
  * bust is framed into whichever `frames` element is currently displayed, so the
@@ -19,10 +21,7 @@
 
 import { type RefObject, useEffect, useRef } from "react";
 import type { MotionValue } from "motion/react";
-import * as THREE from "three";
 import meta from "../../public/hero/portrait-points.json";
-
-const URL_BIN = "/hero/portrait-points.bin";
 
 // Bust bounds in scene units (from the generator): fit this box into the frame.
 const BUST = {
@@ -31,21 +30,27 @@ const BUST = {
   cy: (meta.bounds.y[0] + meta.bounds.y[1]) / 2,
 };
 
-// Shadows -> midtones -> highlights, per theme. A little of the photo's own
-// colour is mixed back in so skin still reads as skin.
+// Shadows -> midtones -> highlights, per theme.
 const PALETTE = {
-  light: { lo: "#16140f", mid: "#74503a", hi: "#d8cdb9", photo: 0.0 },
-  dark: { lo: "#3d3830", mid: "#9a7c66", hi: "#f3ede2", photo: 0.0 },
+  light: { lo: "#16140f", mid: "#74503a", hi: "#d8cdb9" },
+  dark: { lo: "#3d3830", mid: "#9a7c66", hi: "#f3ede2" },
 } as const;
 
+const FOV = 26;
+const NEAR = 0.1;
+const FAR = 60;
+const MAX_DPR = 1.75;
+
 const vert = /* glsl */ `
-  attribute vec3 color;
+  uniform mat4 modelViewMatrix;
+  uniform mat4 projectionMatrix;
+  attribute vec3 position;
+  attribute float lum;
   attribute vec4 seed;
   uniform float uTime;
   uniform float uScatter;
   uniform float uBreath;
   uniform float uSize;
-  uniform float uPhoto;
   uniform vec2 uFog;
   uniform vec3 uLo, uMid, uHi;
   varying vec3 vColor;
@@ -77,10 +82,8 @@ const vert = /* glsl */ `
     gl_Position = projectionMatrix * mv;
     gl_PointSize = uSize * (1.0 - 0.4 * e) / -mv.z;
 
-    float l = dot(color, vec3(0.299, 0.587, 0.114));
-    l = smoothstep(0.03, 0.9, l);
-    vec3 ramp = l < 0.5 ? mix(uLo, uMid, l * 2.0) : mix(uMid, uHi, l * 2.0 - 1.0);
-    vColor = mix(ramp, color, uPhoto);
+    float l = smoothstep(0.03, 0.9, lum);
+    vColor = l < 0.5 ? mix(uLo, uMid, l * 2.0) : mix(uMid, uHi, l * 2.0 - 1.0);
 
     // depth fog: the back of the head and the shoulders fall away
     float fog = smoothstep(uFog.x, uFog.y, -mv.z);
@@ -100,14 +103,107 @@ const frag = /* glsl */ `
   }
 `;
 
-// Intro converge. easeOutCubic rather than the site's EASE: that curve is so
-// front-loaded the converge would be over before you notice it.
+// Palette hex (sRGB) -> linear, the space the ramp has always been mixed in.
+function linear(hex: string): [number, number, number] {
+  const n = parseInt(hex.slice(1), 16);
+  return [16, 8, 0].map((sh) => {
+    const c = ((n >> sh) & 255) / 255;
+    return c < 0.04045 ? c * 0.0773993808 : Math.pow(c * 0.9478672986 + 0.0521327014, 2.4);
+  }) as [number, number, number];
+}
+
+// xorshift32, deterministic so every visit gets the same cloud.
+function rng(seed: number) {
+  let a = seed;
+  return () => {
+    a ^= a << 13;
+    a ^= a >>> 17;
+    a ^= a << 5;
+    return (a >>> 0) / 4294967296;
+  };
+}
+
+async function gunzip(buf: ArrayBuffer) {
+  const b = new Uint8Array(buf);
+  if (b[0] !== 0x1f || b[1] !== 0x8b) return buf; // a host already decoded it
+  const stream = new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return new Response(stream).arrayBuffer();
+}
+
+// See scripts/pack-portrait-cloud.mjs for the layout.
+function decode(buf: ArrayBuffer) {
+  const n = meta.count;
+  const b = new Uint8Array(buf);
+  const L = (1 << meta.bits) - 1;
+  const pos = new Float32Array(n * 3);
+  const lum = new Float32Array(n);
+  [1, 0, 2].forEach((axis, plane) => {
+    const lo = plane * n * 2;
+    const k = (meta.max[axis] - meta.min[axis]) / L;
+    let v = 0;
+    for (let i = 0; i < n; i++) {
+      v += ((b[lo + n + i] << 24) >> 16) | b[lo + i]; // sign-extended int16 delta
+      pos[i * 3 + axis] = meta.min[axis] + v * k;
+    }
+  });
+  let l = 0;
+  for (let i = 0; i < n; i++) {
+    l = (l + b[n * 6 + i]) & 255;
+    lum[i] = l / 255;
+  }
+  // The file is stored spatially sorted (it compresses better); shuffle it
+  // back so the blend order has no visible structure.
+  const r = rng(0x2545f491);
+  for (let i = n - 1; i > 0; i--) {
+    const j = Math.floor(r() * (i + 1));
+    for (let a = 0; a < 3; a++) {
+      const t = pos[i * 3 + a];
+      pos[i * 3 + a] = pos[j * 3 + a];
+      pos[j * 3 + a] = t;
+    }
+    const t = lum[i];
+    lum[i] = lum[j];
+    lum[j] = t;
+  }
+  // Per-point seeds: scatter direction (xyz) + departure order (w).
+  const seed = new Float32Array(n * 4);
+  const s = rng(0x9e3779b9);
+  for (let i = 0; i < n * 4; i++) seed[i] = s();
+  return { pos, lum, seed };
+}
+
+// Start the download as soon as this chunk evaluates, in parallel with React
+// mounting it (and the WebGL setup below).
+let pending: Promise<ReturnType<typeof decode>> | null = null;
+function loadCloud() {
+  pending ??= fetch(meta.file)
+    .then((r) => {
+      if (!r.ok) throw new Error(`${r.status}`);
+      return r.arrayBuffer();
+    })
+    .then(gunzip)
+    .then(decode);
+  pending.catch(() => (pending = null)); // let a later mount retry
+  return pending;
+}
+if (typeof window !== "undefined") loadCloud().catch(() => {});
+
+function compile(gl: WebGLRenderingContext, type: number, src: string) {
+  const sh = gl.createShader(type)!;
+  gl.shaderSource(sh, src);
+  gl.compileShader(sh);
+  return sh;
+}
+
 const easeOut = (x: number) => 1 - (1 - x) ** 3;
 
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
+
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+const DEG = Math.PI / 180;
 
 // Layout position of `el` relative to `root`, ignoring CSS transforms (the
 // hero scales on scroll; the frame should not chase that).
@@ -142,41 +238,60 @@ export default function HeroCloud({
     if (!el || !root) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: "high-performance" });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
-    renderer.setClearColor(0x000000, 0);
-    renderer.domElement.style.display = "block";
-    el.appendChild(renderer.domElement);
-
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 60);
-
-    const uniforms = {
-      uTime: { value: 0 },
-      uScatter: { value: reduce ? 0 : 1 },
-      uBreath: { value: reduce ? 0 : 1 },
-      uSize: { value: 1 },
-      uPhoto: { value: 0.25 },
-      uFog: { value: new THREE.Vector2(4, 6) },
-      uLo: { value: new THREE.Color() },
-      uMid: { value: new THREE.Color() },
-      uHi: { value: new THREE.Color() },
+    const canvas = document.createElement("canvas");
+    canvas.style.display = "block";
+    const attrs: WebGLContextAttributes = {
+      alpha: true,
+      antialias: false,
+      depth: false,
+      premultipliedAlpha: true,
+      powerPreference: "high-performance",
     };
-    const material = new THREE.ShaderMaterial({
-      vertexShader: vert,
-      fragmentShader: frag,
-      uniforms,
-      transparent: true,
-      depthWrite: false,
-    });
-    const geometry = new THREE.BufferGeometry();
-    const group = new THREE.Group();
-    scene.add(group);
+    const gl = (canvas.getContext("webgl2", attrs) ?? canvas.getContext("webgl", attrs)) as WebGLRenderingContext | null;
+    if (!gl) return;
+    el.appendChild(canvas);
+    const dpr = Math.min(window.devicePixelRatio, MAX_DPR);
+
+    const vs = compile(gl, gl.VERTEX_SHADER, vert);
+    const fs = compile(gl, gl.FRAGMENT_SHADER, frag);
+    const prog = gl.createProgram()!;
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+    const u = (name: string) => gl.getUniformLocation(prog, name);
+    const loc = {
+      mv: u("modelViewMatrix"),
+      proj: u("projectionMatrix"),
+      time: u("uTime"),
+      scatter: u("uScatter"),
+      breath: u("uBreath"),
+      size: u("uSize"),
+      fog: u("uFog"),
+      lo: u("uLo"),
+      mid: u("uMid"),
+      hi: u("uHi"),
+    };
+    gl.uniform1f(loc.scatter, reduce ? 0 : 1);
+    gl.uniform1f(loc.breath, reduce ? 0 : 1);
+    gl.uniform1f(loc.size, 1);
+    gl.uniform2f(loc.fog, 4, 6);
+    gl.disable(gl.DEPTH_TEST);
+    gl.enable(gl.BLEND);
+    gl.blendEquation(gl.FUNC_ADD);
+    gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.clearColor(0, 0, 0, 0);
+    const buffers: WebGLBuffer[] = [];
+
+    const proj = new Float32Array(16);
+    const mv = new Float32Array(16);
+    let camZ = 1;
 
     // --- loop state (declared up front; callbacks below close over it) --------
     let raf = 0;
     let visible = true;
     let loaded = false;
+    let count = 0;
     let t0 = 0;
     let prev = performance.now();
     let frameCount = 0;
@@ -197,10 +312,9 @@ export default function HeroCloud({
 
     const applyTheme = () => {
       const p = document.documentElement.dataset.theme === "dark" ? PALETTE.dark : PALETTE.light;
-      uniforms.uLo.value.set(p.lo);
-      uniforms.uMid.value.set(p.mid);
-      uniforms.uHi.value.set(p.hi);
-      uniforms.uPhoto.value = p.photo;
+      gl.uniform3fv(loc.lo, linear(p.lo));
+      gl.uniform3fv(loc.mid, linear(p.mid));
+      gl.uniform3fv(loc.hi, linear(p.hi));
       wake();
     };
     applyTheme();
@@ -211,7 +325,11 @@ export default function HeroCloud({
     const resize = () => {
       const W = el.clientWidth || 1;
       const H = el.clientHeight || 1;
-      renderer.setSize(W, H);
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      canvas.style.width = `${W}px`;
+      canvas.style.height = `${H}px`;
+      gl.viewport(0, 0, canvas.width, canvas.height);
       const target = frames.map((f) => f.current).find((f) => f && f.getClientRects().length > 0);
       frameBox = target ? layoutRect(target, root) : { x: W * 0.5, y: 0, w: W * 0.5, h: H };
       const cx = frameBox.x + frameBox.w / 2;
@@ -220,17 +338,34 @@ export default function HeroCloud({
       // that is our real canvas. Keeps the projection on-axis for the bust.
       const fullW = 2 * Math.max(cx, W - cx);
       const fullH = 2 * Math.max(cy, H - cy);
-      camera.aspect = fullW / fullH;
-      camera.setViewOffset(fullW, fullH, fullW / 2 - cx, fullH / 2 - cy, W, H);
+      // Off-axis perspective (three.js PerspectiveCamera.setViewOffset maths).
+      const tan = Math.tan((FOV / 2) * DEG);
+      let top = NEAR * tan;
+      let height = 2 * top;
+      let width = (fullW / fullH) * height;
+      let left = -0.5 * width;
+      left += ((fullW / 2 - cx) * width) / fullW;
+      top -= ((fullH / 2 - cy) * height) / fullH;
+      width *= W / fullW;
+      height *= H / fullH;
+      const right = left + width;
+      const bottom = top - height;
+      proj.fill(0);
+      proj[0] = (2 * NEAR) / (right - left);
+      proj[5] = (2 * NEAR) / (top - bottom);
+      proj[8] = (right + left) / (right - left);
+      proj[9] = (top + bottom) / (top - bottom);
+      proj[10] = -(FAR + NEAR) / (FAR - NEAR);
+      proj[11] = -1;
+      proj[14] = (-2 * FAR * NEAR) / (FAR - NEAR);
+      gl.uniformMatrix4fv(loc.proj, false, proj);
       // Distance so the bust fills the frame (px per unit at the origin).
-      const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
       const pxPerUnit = Math.min(frameBox.h / BUST.h, frameBox.w / BUST.w);
-      camera.position.set(0, 0, fullH / (2 * tan * pxPerUnit));
-      camera.updateProjectionMatrix();
-      uniforms.uFog.value.set(camera.position.z - 0.15, camera.position.z + 0.75);
+      camZ = fullH / (2 * tan * pxPerUnit);
+      gl.uniform2f(loc.fog, camZ - 0.15, camZ + 0.75);
       // Sprite diameter ≈ 0.011 units on screen, clamped to stay crisp.
-      const px = THREE.MathUtils.clamp(pxPerUnit * 0.0115, 1.5, 3.2);
-      uniforms.uSize.value = px * renderer.getPixelRatio() * camera.position.z;
+      const px = clamp(pxPerUnit * 0.0115, 1.5, 3.2);
+      gl.uniform1f(loc.size, px * dpr * camZ);
       wake();
     };
     const ro = new ResizeObserver(resize);
@@ -275,12 +410,12 @@ export default function HeroCloud({
       if (!t0) t0 = now;
       const t = (now - t0) / 1000;
 
-      uniforms.uTime.value = t;
+      gl!.uniform1f(loc.time, t);
       const intro = reduce ? 0 : 1 - easeOut(Math.min(1, t / 1.6));
       const scroll = reduce ? 0 : smooth(0.0, 0.55, progress.get());
-      uniforms.uScatter.value = Math.max(intro, scroll);
+      gl!.uniform1f(loc.scatter, Math.max(intro, scroll));
       // Reduced motion: no scatter, just fade out with the rest of the hero.
-      if (reduce) renderer.domElement.style.opacity = String(1 - smooth(0.1, 0.6, progress.get()));
+      if (reduce) canvas.style.opacity = String(1 - smooth(0.1, 0.6, progress.get()));
 
       if (!dragging) {
         const k = 1 - Math.exp(-dt * 1.4); // drag offset springs home
@@ -294,13 +429,33 @@ export default function HeroCloud({
       const k = 1 - Math.exp(-dt * 3);
       rot.y += (ty - rot.y) * k;
       rot.x += (tx - rot.x) * k;
-      group.rotation.set(rot.x, rot.y, 0);
 
-      renderer.render(scene, camera);
+      // modelView = translate(0, 0, -camZ) · rotX · rotY · translate(0, -cy, 0)
+      const ca = Math.cos(rot.x);
+      const sa = Math.sin(rot.x);
+      const cb = Math.cos(rot.y);
+      const sb = Math.sin(rot.y);
+      mv[0] = cb;
+      mv[1] = sa * sb;
+      mv[2] = -ca * sb;
+      mv[4] = 0;
+      mv[5] = ca;
+      mv[6] = sa;
+      mv[8] = sb;
+      mv[9] = -sa * cb;
+      mv[10] = ca * cb;
+      mv[12] = 0;
+      mv[13] = -BUST.cy * ca;
+      mv[14] = -BUST.cy * sa - camZ;
+      mv[15] = 1;
+      gl!.uniformMatrix4fv(loc.mv, false, mv);
+
+      gl!.clear(gl!.COLOR_BUFFER_BIT);
+      gl!.drawArrays(gl!.POINTS, 0, count);
 
       frameCount++;
       if (onStats && now - fpsT > 500) {
-        onStats({ fps: Math.round((frameCount * 1000) / (now - fpsT)), yaw: THREE.MathUtils.radToDeg(rot.y) });
+        onStats({ fps: Math.round((frameCount * 1000) / (now - fpsT)), yaw: rot.y / DEG });
         frameCount = 0;
         fpsT = now;
       }
@@ -326,31 +481,24 @@ export default function HeroCloud({
     document.addEventListener("visibilitychange", onVis);
 
     // --- data -------------------------------------------------------------------
-    const ctrl = new AbortController();
-    fetch(URL_BIN, { signal: ctrl.signal })
-      .then((r) => r.arrayBuffer())
-      .then((buf) => {
-        const n = meta.count;
-        const q = new Int16Array(buf, 0, n * 3);
-        const pos = new Float32Array(n * 3);
-        const s = meta.scale / 32767;
-        for (let i = 0; i < n * 3; i++) pos[i] = q[i] * s;
-        // xorshift seeds: scatter direction (xyz) + departure order (w)
-        const seed = new Float32Array(n * 4);
-        let a = 0x9e3779b9;
-        for (let i = 0; i < n * 4; i++) {
-          a ^= a << 13;
-          a ^= a >>> 17;
-          a ^= a << 5;
-          seed[i] = (a >>> 0) / 4294967296;
-        }
-        geometry.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-        geometry.setAttribute("color", new THREE.BufferAttribute(new Uint8Array(buf, n * 6, n * 3), 3, true));
-        geometry.setAttribute("seed", new THREE.BufferAttribute(seed, 4));
-        geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 10); // scatter leaves the bust
-        const pts = new THREE.Points(geometry, material);
-        pts.position.y = -BUST.cy;
-        group.add(pts);
+    let disposed = false;
+    const attribute = (name: string, data: Float32Array, size: number) => {
+      const a = gl.getAttribLocation(prog, name);
+      if (a < 0) return;
+      const buf = gl.createBuffer()!;
+      buffers.push(buf);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(a);
+      gl.vertexAttribPointer(a, size, gl.FLOAT, false, 0, 0);
+    };
+    loadCloud()
+      .then(({ pos, lum, seed }) => {
+        if (disposed) return;
+        attribute("position", pos, 3);
+        attribute("lum", lum, 1);
+        attribute("seed", seed, 4);
+        count = meta.count;
         loaded = true;
         el.dataset.ready = "true";
         resize();
@@ -358,7 +506,7 @@ export default function HeroCloud({
       .catch(() => {});
 
     return () => {
-      ctrl.abort();
+      disposed = true;
       cancelAnimationFrame(raf);
       unsubProgress();
       io.disconnect();
@@ -368,12 +516,14 @@ export default function HeroCloud({
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       for (const f of frameEls) f.removeEventListener("pointerdown", onDown);
-      geometry.dispose();
-      material.dispose();
-      renderer.dispose();
-      renderer.domElement.remove();
+      for (const b of buffers) gl.deleteBuffer(b);
+      gl.deleteProgram(prog);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      canvas.remove();
     };
   }, [progress, frames, onStats]);
 
-  return <div ref={host} aria-hidden className="pointer-events-none absolute inset-0" />;
+  return <div ref={host} aria-hidden className="hero-cloud pointer-events-none absolute inset-0" />;
 }
