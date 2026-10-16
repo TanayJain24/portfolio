@@ -26,7 +26,10 @@ function Still() {
 
 function Letters({ text, delay = 0 }: { text: string; delay?: number }) {
   return (
-    <span className="inline-block overflow-hidden pb-[0.08em] align-bottom" aria-label={text}>
+    // The clip hides each letter until it rises in. With the headline's tight
+    // leading it would also cut ascenders, descenders and the italic J's swash,
+    // so it gets room on every side, cancelled by negative margins.
+    <span className="-mx-[0.12em] -mb-[0.32em] -mt-[0.14em] inline-block overflow-hidden px-[0.12em] pb-[0.32em] pt-[0.14em] align-bottom" aria-label={text}>
       {text.split("").map((ch, i) => (
         <span key={i} aria-hidden className="hero-rise inline-block" style={{ animationDelay: `${delay + i * 0.035}s` }}>
           {ch === " " ? "\u00a0" : ch}

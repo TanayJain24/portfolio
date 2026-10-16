@@ -3,9 +3,9 @@
 export const site = {
   name: "Tanay Jain",
   role: "AI + CS at Purdue",
-  tagline: "Software engineer at the edge of AI and product. This summer I built AI video generation at Apple; on the side I evolve neural-net race drivers and build 3D vision for Purdue's underwater robot.",
-  location: "West Lafayette, IN",
-  timezone: "America/Indiana/Indianapolis",
+  tagline: "Software engineer at the edge of AI and product. This summer I built AI video generation at Apple. I'm also CTO of Pantheon, an edtech platform used at 50+ high schools, and build 3D vision for Purdue's underwater robot.",
+  location: "Fremont, CA",
+  timezone: "America/Los_Angeles",
   school: "Purdue University",
   url: "https://etanayjain.com",
   email: "jain729@purdue.edu",

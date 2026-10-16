@@ -281,7 +281,7 @@ header:has(> nav) {
 }
 @keyframes hero-rise {
   from {
-    transform: translateY(105%);
+    transform: translateY(150%);
   }
 }
 @keyframes hero-fade {

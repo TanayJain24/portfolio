@@ -771,7 +771,12 @@ type Hud = {
 };
 
 const fmt = (v: number) => `${v.toFixed(2)}s`;
-const COMPACT_TOP = 112; // px: the top readout on phones ends about here
+const COMPACT_TOP = 124; // px: the top readout and the driver row on phones end about here
+// The Brain column sits between the HUD (top) and the captions + buttons
+// (bottom); its height is whatever is left, so it never runs into either.
+const COLUMN_TOP = 64;
+const COLUMN_BOTTOM = 104;
+const COLUMN_CHROME = 92; // the column's padding, two-line header and footer
 const COMPACT_BOTTOM = 52; // the compact Brain panel sits above the camera buttons
 
 export default function RacingReplay3D() {
@@ -849,8 +854,9 @@ export default function RacingReplay3D() {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const brainView: BrainView = box.w >= 600 && box.h >= 580 ? "wide" : "compact";
-  const canvasSize = brainSize(brainView, box.w - 44);
+  const columnRoom = box.h - COLUMN_TOP - COLUMN_BOTTOM - COLUMN_CHROME;
+  const brainView: BrainView = box.w >= 560 && columnRoom >= 236 ? "wide" : "compact";
+  const canvasSize = brainSize(brainView, box.w - 44, columnRoom);
   const brainOpen = !!brain && hud.brain;
   const compactOpen = brainOpen && brainView === "compact";
 
@@ -1056,13 +1062,13 @@ export default function RacingReplay3D() {
             <div
               ref={panelRef}
               className={`pointer-events-none absolute rounded-xl border border-white/10 bg-black/35 font-mono text-[10px] uppercase tracking-wider backdrop-blur-md ${
-                brainView === "wide" ? "right-4 top-16 p-3" : "inset-x-3 p-2.5"
+                brainView === "wide" ? "right-4 p-2.5" : "inset-x-3 p-2.5"
               }`}
-              style={brainView === "wide" ? undefined : { bottom: COMPACT_BOTTOM }}
+              style={brainView === "wide" ? { top: COLUMN_TOP } : { bottom: COMPACT_BOTTOM }}
               aria-label={`Neural network of generation ${followed.gen}, live`}
               role="img"
             >
-              <div className="mb-2 flex items-baseline justify-between gap-3 whitespace-nowrap">
+              <div className={`mb-2 flex whitespace-nowrap ${brainView === "wide" ? "flex-col gap-0.5" : "items-baseline justify-between gap-3"}`}>
                 <span className="text-white/45">
                   Network · <span className={followed.color === ACCENT ? "text-[#ff6a2e]" : "text-white"}>Gen {followed.gen}</span>
                 </span>
@@ -1073,10 +1079,43 @@ export default function RacingReplay3D() {
               <canvas ref={brainCanvasRef} className="block" style={{ width: canvasSize.w, height: canvasSize.h }} />
               {brainView === "wide" && (
                 <div className="mt-2 text-white/45">
-                  Edges: weight × input · <span className="text-[#ff6a2e]">+</span> <span className="text-[#f6f3ec]">−</span>
+                  Edges: weight × input <span className="text-[#ff6a2e]">+</span> <span className="text-[#f6f3ec]">−</span>
                 </div>
               )}
             </div>
+          )}
+
+          {/* with the Brain strip open on a phone, the drivers move up to a row of chips */}
+          {compactOpen && (
+            <ul
+              className="absolute inset-x-3 flex flex-wrap gap-1 font-mono text-[10px] uppercase tracking-wider"
+              style={{ top: 88 }}
+              aria-label="Drivers in this replay"
+            >
+              {[...replay.cars]
+                .map((c, i) => ({ c, i }))
+                .sort((a, b) => b.c.gen - a.c.gen)
+                .map(({ c, i }) => {
+                  const on = i === hud.follow;
+                  const out = hud.t >= c.end && c.crashed;
+                  return (
+                    <li key={c.gen}>
+                      <button
+                        type="button"
+                        onClick={() => pick(i)}
+                        aria-pressed={on && hud.pinned}
+                        title={on && hud.pinned ? "Back to automatic camera" : `Follow generation ${c.gen}`}
+                        className={`flex h-6 items-center gap-1.5 rounded-full border px-2 backdrop-blur-sm transition-colors ${
+                          on ? "border-white/40 bg-white/15 text-white" : "border-white/10 bg-black/25 text-white/70"
+                        } ${out ? "opacity-50" : ""}`}
+                      >
+                        <span className="size-1.5 shrink-0 rounded-full" style={{ backgroundColor: c.color }} />
+                        G{c.gen}
+                      </button>
+                    </li>
+                  );
+                })}
+            </ul>
           )}
 
           {/* bottom: the five drivers, camera */}
@@ -1120,18 +1159,14 @@ export default function RacingReplay3D() {
               </ul>
             </div>
             <div className="ml-auto flex flex-col items-end gap-2 font-mono text-[10px] uppercase tracking-wider">
-              <span className="text-right text-white/45 max-sm:hidden">
+              <span className={`text-right text-white/45 max-sm:hidden ${compactOpen ? "hidden" : ""}`}>
                 Recorded in TORCS · {replay.track.name} · {(replay.track.length / 1000).toFixed(2)} km
                 <br />
                 {hud.pinned ? "Following your pick" : "Camera follows the best car still racing"} · drag to orbit
-                {(hud.rays || brainOpen) && (
+                {hud.rays && !brainOpen && (
                   <>
                     <br />
-                    {hud.rays && brainOpen
-                      ? "Rays and panel: what its network read and did, as logged"
-                      : hud.rays
-                        ? "Lines: the 19 rangefinder readings its network got"
-                        : "Panel: its network, tick by tick, as logged"}
+                    Lines: the 19 rangefinder readings its network got
                   </>
                 )}
               </span>

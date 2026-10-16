@@ -106,37 +106,43 @@ export function brainState(B: Brain, car: BrainCar, f: number, out: Float32Array
 export type BrainView = "wide" | "compact";
 export type BrainCanvas = { w: number; h: number; dpr: number };
 
-const SCALARS = ["Speed", "Slip", "Angle", "Track pos", "RPM", "Gear"];
 const FONT = "ui-monospace, SFMono-Regular, Menlo, monospace";
 const BUCKETS = 6;
 
 /** Canvas size (CSS px) for a view; compact fills the width it is given. */
-export function brainSize(view: BrainView, width: number) {
-  return view === "wide" ? { w: 272, h: 334 } : { w: Math.max(width, 260), h: 136 };
+// "wide": a narrow column down the right side whose height follows the room
+// left between the HUD and the captions; "compact": a strip across the bottom.
+export const COLUMN_W = 184;
+export function brainSize(view: BrainView, width: number, height: number) {
+  return view === "wide"
+    ? { w: COLUMN_W, h: Math.round(Math.min(Math.max(height, 236), 330)) }
+    : { w: Math.max(width, 260), h: 136 };
 }
+const GAUGES_H = 80; // the column's steer / throttle / brake / gear rows
 
 type Geo = { x: number[]; y: number[][]; r: number[] };
 
-function geometry(B: Brain, view: BrainView, w: number): Geo {
+function geometry(B: Brain, view: BrainView, w: number, h: number): Geo {
   const sizes = B.sizes;
   const wide = view === "wide";
-  const rayPitch = wide ? 8.5 : 4.3;
-  const scalarPitch = wide ? 13 : 8;
-  const top = wide ? 6 : 5;
+  const top = 5;
+  // the column fits the inputs into whatever height is left above its gauges
+  const rayPitch = wide ? Math.min(8, (h - GAUGES_H - 12 - top - 10) / (N_RAYS - 1 + 5 * 1.4)) : 4.3;
+  const scalarPitch = wide ? rayPitch * 1.4 : 8;
   const ys0: number[] = [];
   for (let k = 0; k < N_RAYS; k++) ys0.push(top + k * rayPitch);
-  const s0 = top + (N_RAYS - 1) * rayPitch + (wide ? 13 : 9);
+  const s0 = top + (N_RAYS - 1) * rayPitch + (wide ? 10 : 9);
   for (let j = 0; j < sizes[0] - N_RAYS; j++) ys0.push(s0 + j * scalarPitch);
   const y0 = ys0[0];
   const y1 = ys0[ys0.length - 1];
   const spread = (n: number, pad: number) =>
     Array.from({ length: n }, (_, i) => y0 + pad + ((y1 - y0 - 2 * pad) * (n === 1 ? 0.5 : i / (n - 1))));
-  const xIn = wide ? 70 : 24;
-  const xOut = wide ? 246 : w - 132;
+  const xIn = wide ? 36 : 24;
+  const xOut = wide ? w - 10 : w - 132;
   const cols = sizes.length;
   const x = Array.from({ length: cols }, (_, c) => xIn + ((xOut - xIn) * c) / (cols - 1));
   const y = sizes.map((n, c) => (c === 0 ? ys0 : c === cols - 1 ? spread(n, (y1 - y0) * 0.22) : spread(n, 2)));
-  const r = sizes.map((_, c) => (wide ? [2.6, 3.4, 3.4, 4.4][c] ?? 3.4 : [1.8, 2.4, 2.4, 3.2][c] ?? 2.4));
+  const r = sizes.map((_, c) => (wide ? [2, 2.8, 2.8, 3.8][c] ?? 2.8 : [1.8, 2.4, 2.4, 3.2][c] ?? 2.4));
   return { x, y, r };
 }
 
@@ -160,9 +166,9 @@ export function drawBrain(
   ctx.globalAlpha = dim ? 0.45 : 1;
   let byView = geoCache.get(B);
   if (!byView) geoCache.set(B, (byView = new Map()));
-  const key = `${view}${w}`;
+  const key = `${view}${w}x${h}`;
   let G = byView.get(key);
-  if (!G) byView.set(key, (G = geometry(B, view, w)));
+  if (!G) byView.set(key, (G = geometry(B, view, w, h)));
   const wide = view === "wide";
   const sizes = B.sizes;
 
@@ -209,7 +215,7 @@ export function drawBrain(
       }
       if (!any) continue;
       ctx.strokeStyle = rgba(sign ? PAPER : ACCENT, (0.05 + 0.6 * m * m) * (sign ? 0.7 : 1));
-      ctx.lineWidth = (wide ? 0.4 : 0.3) + (wide ? 1.5 : 1) * m;
+      ctx.lineWidth = (wide ? 0.35 : 0.3) + (wide ? 1.2 : 1) * m;
       ctx.stroke();
     }
   }
@@ -235,7 +241,7 @@ export function drawBrain(
 
   // input labels: the 19 rays as a bar strip, left (top) to right (bottom), then the six scalars
   const xs = G.x[0] - G.r[0] - 3;
-  const strip = wide ? 30 : 14;
+  const strip = wide ? 20 : 14;
   ctx.fillStyle = rgba(PAPER, 0.16);
   for (let k = 0; k < N_RAYS; k++) ctx.fillRect(xs - strip, G.y[0][k] - (wide ? 1.5 : 1), strip, wide ? 3 : 2);
   for (let k = 0; k < N_RAYS; k++) {
@@ -247,22 +253,16 @@ export function drawBrain(
     ctx.fillRect(xs - len, y, len, wide ? 3 : 2);
   }
   ctx.textBaseline = "middle";
+  ctx.font = `${wide ? 8 : 7}px ${FONT}`;
+  ctx.fillStyle = "rgba(255,255,255,0.45)";
   if (wide) {
-    ctx.font = `9px ${FONT}`;
-    ctx.fillStyle = "rgba(255,255,255,0.45)";
     ctx.textAlign = "left";
-    ctx.fillText("L", 2, G.y[0][0]);
-    ctx.fillText("R", 2, G.y[0][N_RAYS - 1]);
-    ctx.fillText("RAYS", 2, G.y[0][9]);
-    ctx.textAlign = "right";
-    for (let j = 0; j < SCALARS.length; j++) ctx.fillText(SCALARS[j].toUpperCase(), xs + 1, G.y[0][N_RAYS + j]);
-  } else {
-    ctx.font = `7px ${FONT}`;
-    ctx.fillStyle = "rgba(255,255,255,0.45)";
-    ctx.textAlign = "right";
-    const short = ["SPD", "SLP", "ANG", "POS", "RPM", "GR"];
-    for (let j = 0; j < short.length; j++) ctx.fillText(short[j], xs + 1, G.y[0][N_RAYS + j]);
+    ctx.fillText("L", 1, G.y[0][0]);
+    ctx.fillText("R", 1, G.y[0][N_RAYS - 1]);
   }
+  ctx.textAlign = "right";
+  const short = ["SPD", "SLP", "ANG", "POS", "RPM", "GR"];
+  for (let j = 0; j < short.length; j++) ctx.fillText(short[j], xs + 1, G.y[0][N_RAYS + j]);
 
   // outputs
   const o = B.start[sizes.length - 1];
@@ -270,8 +270,11 @@ export function drawBrain(
   const throttle = (st[o + 1] + 1) * 0.5;
   const brake = Math.max(st[o + 2], 0);
   const shift = st[o + 3];
-  if (wide) gaugesWide(ctx, 0, 262, w, steer, throttle, brake, shift, gear);
-  else gaugesCompact(ctx, w - 112, 6, 112, h - 12, steer, throttle, brake, shift, gear);
+  if (wide) {
+    ctx.fillStyle = "rgba(255,255,255,0.1)";
+    ctx.fillRect(0, h - GAUGES_H - 4, w, 1);
+    gaugesCompact(ctx, 0, h - GAUGES_H, w, GAUGES_H, steer, throttle, brake, shift, gear);
+  } else gaugesCompact(ctx, w - 112, 6, 112, h - 12, steer, throttle, brake, shift, gear);
   ctx.globalAlpha = 1;
 }
 
@@ -294,80 +297,6 @@ function triangle(ctx: CanvasRenderingContext2D, x: number, y: number, s: number
   ctx.lineTo(x, up ? y - s * 0.6 : y + s * 0.6);
   ctx.closePath();
   ctx.fill();
-}
-
-function gaugesWide(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  steer: number,
-  throttle: number,
-  brake: number,
-  shift: number,
-  gear: number,
-) {
-  const cw = w / 4;
-  ctx.font = `9px ${FONT}`;
-  ctx.textBaseline = "middle";
-  ctx.lineCap = "round";
-  ctx.fillStyle = "rgba(255,255,255,0.1)";
-  ctx.fillRect(x, y - 6, w, 1);
-
-  // steer: needle on a half dial, + = left
-  const cx = x + cw / 2;
-  const cy = y + 38;
-  const R = 21;
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = "rgba(255,255,255,0.14)";
-  ctx.beginPath();
-  ctx.arc(cx, cy, R, Math.PI, 2 * Math.PI);
-  ctx.stroke();
-  const ang = -Math.PI / 2 - steer * (Math.PI / 2);
-  ctx.strokeStyle = rgba(ACCENT, 0.95);
-  ctx.beginPath();
-  ctx.arc(cx, cy, R, Math.min(-Math.PI / 2, ang), Math.max(-Math.PI / 2, ang));
-  ctx.stroke();
-  ctx.lineWidth = 1.5;
-  ctx.strokeStyle = rgba(PAPER, 1);
-  ctx.beginPath();
-  ctx.moveTo(cx, cy);
-  ctx.lineTo(cx + Math.cos(ang) * (R + 3), cy + Math.sin(ang) * (R + 3));
-  ctx.stroke();
-  label(ctx, "L", cx - R - 6, cy, "center", 0.35);
-  label(ctx, "R", cx + R + 6, cy, "center", 0.35);
-  label(ctx, "STEER", cx, y + 52, "center");
-  label(ctx, `${steer >= 0 ? "L" : "R"} ${Math.abs(steer).toFixed(2)}`, cx, y + 64, "center", 0.9);
-
-  // throttle / brake: vertical bars
-  const bar = (bx: number, v: number, color: RGB, name: string) => {
-    const bh = 36;
-    const top = y + 2;
-    ctx.fillStyle = "rgba(255,255,255,0.12)";
-    ctx.fillRect(bx - 4, top, 8, bh);
-    ctx.fillStyle = rgba(color, 0.95);
-    const fh = bh * Math.min(Math.max(v, 0), 1);
-    ctx.fillRect(bx - 4, top + bh - fh, 8, fh);
-    label(ctx, name, bx, y + 52, "center");
-    label(ctx, `${Math.round(v * 100)}%`, bx, y + 64, "center", 0.9);
-  };
-  bar(x + cw * 1.5, throttle, ACCENT, "THROTTLE");
-  bar(x + cw * 2.5, brake, PAPER, "BRAKE");
-
-  // gear shift: up / hold / down, with the gear the car is in
-  const gx = x + cw * 3.5;
-  const s = shiftState(shift);
-  ctx.fillStyle = s === 1 ? rgba(ACCENT, 1) : "rgba(255,255,255,0.2)";
-  triangle(ctx, gx - 12, y + 7, 5, true);
-  ctx.fillStyle = s === -1 ? rgba(ACCENT, 1) : "rgba(255,255,255,0.2)";
-  triangle(ctx, gx - 12, y + 35, 5, false);
-  ctx.fillStyle = s === 0 ? "rgba(255,255,255,0.75)" : "rgba(255,255,255,0.2)";
-  ctx.fillRect(gx - 16, y + 20, 8, 1.5);
-  ctx.font = `20px ${FONT}`;
-  label(ctx, gear > 0 ? String(gear) : "N", gx + 8, y + 22, "center", 0.95);
-  ctx.font = `9px ${FONT}`;
-  label(ctx, "GEAR", gx, y + 52, "center");
-  label(ctx, s === 1 ? "UP" : s === -1 ? "DOWN" : "HOLD", gx, y + 64, "center", 0.9);
 }
 
 function gaugesCompact(
