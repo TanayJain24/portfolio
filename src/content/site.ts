@@ -14,6 +14,9 @@ export const site = {
   status: "Looking for Summer 2027 internships",
   // The dotted path in the hero, oldest first. The last stop is left open.
   journey: ["Boundary RSS", "R&D Venture Studio", "Apple SWE"],
+  // The GitHub contributions graph in About. Off until the graph fills in;
+  // flip to true (and run `npm run contributions` for a fresh snapshot).
+  showContributions: false,
   socials: [
     { label: "GitHub", href: "https://github.com/TanayJain24" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/tanay-jain27/" },

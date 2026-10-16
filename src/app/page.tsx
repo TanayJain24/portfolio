@@ -87,14 +87,16 @@ export default function Home() {
               <Timeline entries={timeline} />
             </div>
 
-            <div id="activity" className="mt-16 scroll-mt-28">
-              <Reveal>
-                <h3 className="label">Commits</h3>
-              </Reveal>
-              <div className="mt-6">
-                <Contributions />
+            {site.showContributions && (
+              <div id="activity" className="mt-16 scroll-mt-28">
+                <Reveal>
+                  <h3 className="label">Commits</h3>
+                </Reveal>
+                <div className="mt-6">
+                  <Contributions />
+                </div>
               </div>
-            </div>
+            )}
 
             <div className="mt-16">
               <Reveal>
