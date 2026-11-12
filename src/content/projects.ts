@@ -213,7 +213,7 @@ export const projects: Project[] = [
   {
     slug: "pantheon",
     title: "Pantheon",
-    summary: "Competitive extracurricular programs for K-12 schools: debate, DECA, Model UN and more. I'm the CTO.",
+    summary: "CTO of an edtech startup running competitive extracurriculars at 50+ high schools.",
     year: "2024 - Now",
     kind: "Company",
     role: "Chief Technology Officer",
@@ -229,7 +229,7 @@ export const projects: Project[] = [
       {
         heading: "What Pantheon does",
         body: [
-          "Pantheon partners with K-12 schools to build and run competitive extracurricular programs (debate, DECA, FBLA, Model UN, Science Olympiad and chess), led by people who have actually competed at the top level.",
+          "Pantheon is an edtech startup building an AI platform that helps schools run structured programs in debate, DECA, FBLA, Model UN and more. Coaches who have competed at the top level teach them, and students, coaches and school staff all work in the same platform.",
         ],
       },
       {
