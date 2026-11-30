@@ -1,15 +1,15 @@
 "use client";
 
 /**
- * Evo Racing Sim, replayed in 3D.
+ * RacingGenerations-3D, replayed in 3D.
  *
  * TORCS can't run in a browser, so this plays back a real race recorded from it: the best
- * driver of generations 1, 10, 50, 157 and 912 of an Evo Racing Sim run, raced together as
+ * driver of generations 1, 10, 50, 157 and 912 of an RacingGenerations-3D run, raced together as
  * ghost cars (no contact, same grid spot) in TORCS 1.3.7 on g-track-1 and logged every 20 ms
  * of race time. TORCS's SCR interface reports where a car is along and across the track
  * (distFromStart, trackPos) and its angle to the track axis, never x/y/z, so poses are put
  * back on the track's centre line, elevation and banking rebuilt from the TORCS track file —
- * the same mapping Evo Racing Sim's own dashboard uses (simulation/track_geometry.py).
+ * the same mapping RacingGenerations-3D's own dashboard uses (simulation/track_geometry.py).
  * Data: /public/demos/racing3d/replay.json (10 Hz, interpolated here). The same race also logged
  * what every car's network saw and did (brain.ts), which drives the rays and the Brain panel.
  */
@@ -499,7 +499,7 @@ function Cars({
  * Rangefinders: what the network sees
  * ------------------------------------------------------------------------- */
 
-// Evo Racing Sim's SensorConfig: SCR track-edge rangefinders, degrees from the car's heading,
+// RacingGenerations-3D's SensorConfig: SCR track-edge rangefinders, degrees from the car's heading,
 // swept clockwise from its left (-90) to its right (+90), 200 m max. Each ray's length is the
 // reading TORCS gave the network on that tick, as recorded (none when the car is off the road);
 // only the direction and the height of the far end are worked out here.

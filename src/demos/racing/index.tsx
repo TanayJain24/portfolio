@@ -1,7 +1,7 @@
 "use client";
 
 // Racing Generations has two demos: a 3D replay of evolved drivers recorded in TORCS
-// (Evo Racing Sim) and the 2D simulator evolving live in the browser. Only the one on
+// (RacingGenerations-3D) and the 2D simulator evolving live in the browser. Only the one on
 // screen is mounted; each is code-split, so three.js only loads for the 3D view.
 
 import dynamic from "next/dynamic";

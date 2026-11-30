@@ -46,8 +46,7 @@ export const projects: Project[] = [
     featured: true,
     tint: "#24362b",
     theme: { accent: "#2e9e5b" },
-    links: {},
-    privateSource: true,
+    links: { github: "https://github.com/TanayJain24/RacingGenerations" },
     cover: "/projects/racing/evo-00-g-track-1.jpg",
     demo: "racing",
     demoNote: "Opens on a race recorded in TORCS and replayed in 3D: the best driver of five generations, from 1 to 912, racing as ghosts on g-track-1. Drag to orbit, or pick a car to follow. Switch to 2D for the real algorithm, ported from Python to TypeScript and evolving live in a Web Worker in your browser. Generation 1 crashes into everything; by generation 4 someone usually finishes a lap.",
@@ -81,7 +80,7 @@ export const projects: Project[] = [
       {
         heading: "Going 3D",
         body: [
-          "The successor, Evo Racing Sim, plugs the same evolution core into TORCS, a full 3D racing simulator, running in six Docker containers on Apple Silicon and talking to Python over UDP at about 110× real time. A generation of 100 full laps takes ~30 seconds.",
+          "The successor, RacingGenerations-3D, plugs the same evolution core into TORCS, a full 3D racing simulator, running in six Docker containers on Apple Silicon and talking to Python over UDP at about 110× real time. A generation of 100 full laps takes ~30 seconds.",
           "Drivers get 19 rangefinders plus rpm and gear, control the gearbox themselves, and are scored on sector times. By generation 157 the evolved AI ran a 46.91s standing-start lap on g-track-1, beating TORCS's built-in berniw2 bot (50.41s) and within a tenth of berniw (46.82s). A later run kept going to generation 912, which laps g-track-1 in 44.77 s from a standing start: faster than three of TORCS's four expert bots and 0.19 s off the fastest, olethros (44.58 s). There's also a mode where you race a ghost of the best AI yourself.",
         ],
       },
@@ -89,12 +88,12 @@ export const projects: Project[] = [
         heading: "Replaying TORCS in the browser",
         body: [
           "TORCS can't run in a web page, so the 3D demo is a recording. TORCS is deterministic in lock-step mode, so re-racing a saved driver reproduces its original race exactly. I took the best driver of generations 1, 10, 50, 157 and 912 from a later 989-generation run, raced them together as ghost cars in the same Docker image, and logged every car every 20 ms of race time. The log includes each car's network: its 19 rangefinder readings and other inputs, both hidden layers and its outputs, so the rays and the Brain panel show what the followed car actually saw and decided, tick by tick.",
-          "The SCR interface never reports x, y or z, only how far along the track a car is, how far across it, and its angle to the track axis. The replay puts those back on g-track-1 as rebuilt from TORCS's own track file, elevation and banking included, the same way Evo Racing Sim's dashboard draws its 3D map. Lap times in the replay are TORCS's own. They come from a different run than the generation-157 lap above, so the numbers differ.",
+          "The SCR interface never reports x, y or z, only how far along the track a car is, how far across it, and its angle to the track axis. The replay puts those back on g-track-1 as rebuilt from TORCS's own track file, elevation and banking included, the same way RacingGenerations-3D's dashboard draws its 3D map. Lap times in the replay are TORCS's own. They come from a different run than the generation-157 lap above, so the numbers differ.",
         ],
       },
     ],
     gallery: [
-      { src: "/projects/racing/evo-00-g-track-1.jpg", alt: "TORCS race on g-track-1", caption: "Evo Racing Sim: TORCS on g-track-1, running headless in Docker on Apple Silicon and driven from Python over UDP.", ratio: "16 / 9", wide: true },
+      { src: "/projects/racing/evo-00-g-track-1.jpg", alt: "TORCS race on g-track-1", caption: "RacingGenerations-3D: TORCS on g-track-1, running headless in Docker on Apple Silicon and driven from Python over UDP.", ratio: "16 / 9", wide: true },
       { src: "/projects/racing/evo-01-forza.jpg", alt: "TORCS race on the Forza track", caption: "Forza.", ratio: "16 / 9" },
       { src: "/projects/racing/evo-02-a-speedway.jpg", alt: "TORCS race on A-Speedway", caption: "A-Speedway.", ratio: "16 / 9" },
       { src: "/projects/racing/curriculum-heldout.png", alt: "Bar chart of held-out track progress, fixed vs random training", caption: "The generalization experiment: same GA, 150 generations. Trained on one fixed track (blue), the best driver finishes none of the held-out tracks. Trained on random tracks (orange), it finishes 9 of 10.", ratio: "1170 / 546", contain: true, wide: true },
@@ -112,8 +111,7 @@ export const projects: Project[] = [
     featured: true,
     tint: "#2b2838",
     theme: { accent: "#7b6cf6" },
-    links: {},
-    privateSource: true,
+    links: { github: "https://github.com/TanayJain24/TanayOS" },
     cover: "/demos/tanayos/media/dashboard.jpg",
     demo: "tanayos",
     demoNote: "The real UI on sample data, with a scripted stand-in for the models. Pick a prompt from the Try row above the message box: \"fix the lap timer in racing ai\" starts a Claude Code agent you can watch in its terminal, a general question goes to Gemini, \"what's running?\" is answered from live state, and \"what's due this week?\" comes from the deadlines integration. Every reply shows its route: rules, then the local model if the rules weren't sure, then who answered and why.",
@@ -253,8 +251,7 @@ export const projects: Project[] = [
     stack: ["Python", "pandas", "NumPy", "SciPy"],
     tint: "#2c3326",
     theme: { accent: "#6a9a2e" },
-    links: {},
-    privateSource: true,
+    links: { github: "https://github.com/TanayJain24/QuantLab" },
     sections: [
       {
         heading: "What it is",

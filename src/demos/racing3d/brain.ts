@@ -2,7 +2,7 @@
  * The followed car's network, from the same TORCS race as the replay.
  *
  * Every 20 ms tick the recorder logged what each car's 25 → 16 → 16 → 4 tanh network saw and
- * did: the raw SCR rangefinder readings, the encoded inputs (Evo Racing Sim's encode_obs), both
+ * did: the raw SCR rangefinder readings, the encoded inputs (RacingGenerations-3D's encode_obs), both
  * hidden layers and the four raw outputs (NetworkLayout.trace on the genome that drove the car).
  * brain.json keeps every 5th tick, so frames line up with replay.json's poses, quantised to a
  * byte per value, plus each driver's weights so every edge can be drawn as weight × input.
@@ -278,7 +278,7 @@ export function drawBrain(
   ctx.globalAlpha = 1;
 }
 
-const SHIFT = 0.5; // Evo Racing Sim's SHIFT_THRESHOLD
+const SHIFT = 0.5; // RacingGenerations-3D's SHIFT_THRESHOLD
 
 function label(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, align: CanvasTextAlign, a = 0.45) {
   ctx.textAlign = align;

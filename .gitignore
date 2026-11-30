@@ -42,3 +42,8 @@ next-env.d.ts
 
 # agent worktrees
 .claude/worktrees/
+
+# written by next dev; local only
+AGENTS.md
+CLAUDE.md
+.claude/
