@@ -47,7 +47,7 @@ export const network: NetNode[] = [
     layer: "input",
     to: ["apple", "boundary", "studio", "pantheon"],
     kicker: "Input · Industry",
-    body: "Internships and startups where the code had real users: an internal Apple platform with 200K+ people on it, seismic data at terabyte scale, a company I help run.",
+    body: "Internships and startups where the code had real users: an internal Apple platform with 200K+ people on it, seismic data at terabyte scale, a company I helped run.",
   },
   {
     id: "grit",

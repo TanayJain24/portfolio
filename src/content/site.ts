@@ -3,7 +3,7 @@
 export const site = {
   name: "Tanay Jain",
   role: "AI + CS at Purdue",
-  tagline: "Software engineer at the edge of AI and product. This summer I built AI video generation at Apple. I'm also CTO of Pantheon, an edtech platform used at 50+ high schools, and build 3D vision for Purdue's underwater robot.",
+  tagline: "Software engineer at the edge of AI and product. This summer I built AI video generation at Apple. I was also CTO of Pantheon, an edtech platform used at 50+ high schools, and I build 3D vision for Purdue's underwater robot.",
   location: "Fremont, CA",
   timezone: "America/Los_Angeles",
   school: "Purdue University",
@@ -11,7 +11,7 @@ export const site = {
   email: "jain729@purdue.edu",
   resume: "/resume.pdf",
   github: "https://github.com/TanayJain24",
-  status: "Looking for Summer 2027 internships",
+  status: "Looking for new startup opportunities",
   // The dotted path in the hero, oldest first. The last stop is left open.
   journey: ["Boundary RSS", "R&D Venture Studio", "Apple SWE"],
   // The GitHub contributions graph in About. Off until the graph fills in;
@@ -23,7 +23,7 @@ export const site = {
   ],
   about: [
     "I'm a junior at Purdue studying Artificial Intelligence and Computer Science, with a minor in Business Economics. This summer I was a software engineering intern at Apple, working on AI video generation for an internal platform with 200K+ users.",
-    "Outside class I'm the Vice President of Purdue IEEE ROV, where I work on the vision stack for our underwater robot, and the CTO of Pantheon, which runs competitive extracurricular programs for K-12 schools.",
+    "Outside class I'm the Vice President of Purdue IEEE ROV, where I work on the vision stack for our underwater robot. Until November 2026 I was the CTO of Pantheon, which runs competitive extracurricular programs for K-12 schools.",
     "I'm from Fremont, CA. I'm happiest when a project has a number I can push (accuracy, lap time, latency) and a demo I can show someone.",
   ],
 };
@@ -51,7 +51,7 @@ export const experience: Experience[] = [
     ],
   },
   {
-    period: "2024 - Now",
+    period: "2024 - Nov 2026",
     title: "Chief Technology Officer",
     org: "Pantheon",
     place: "pantheonprep.com",

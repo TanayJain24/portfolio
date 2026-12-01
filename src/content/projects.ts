@@ -211,8 +211,8 @@ export const projects: Project[] = [
   {
     slug: "pantheon",
     title: "Pantheon",
-    summary: "CTO of an edtech startup running competitive extracurriculars at 50+ high schools.",
-    year: "2024 - Now",
+    summary: "Former CTO of an edtech startup running competitive extracurriculars at 50+ high schools.",
+    year: "2024 - 2026",
     kind: "Company",
     role: "Chief Technology Officer",
     tags: ["Company", "Web"],
@@ -233,8 +233,8 @@ export const projects: Project[] = [
       {
         heading: "My role",
         body: [
-          "As CTO I lead a 5-person team building the edtech platform that schools, coaches and students use: Next.js and TypeScript on Vercel with a Supabase backend. It serves 12,000+ users across 50+ high schools.",
-          "I cut load times by combining each page's data into one request and splitting bundles; in load tests at 500 concurrent users, server responses stay under 30 ms. Every endpoint has Redis-backed rate limiting (Upstash), with role-based access and FERPA/COPPA privacy safeguards on top.",
+          "As CTO (2024 to November 2026) I led a 5-person team building the edtech platform that schools, coaches and students use: Next.js and TypeScript on Vercel with a Supabase backend. It serves 12,000+ users across 50+ high schools.",
+          "I cut load times by combining each page's data into one request and splitting bundles; in load tests at 500 concurrent users, server responses stayed under 30 ms. Every endpoint has Redis-backed rate limiting (Upstash), with role-based access and FERPA/COPPA privacy safeguards on top.",
           "The platform itself is private to partner schools; visit pantheonprep.com to learn more.",
         ],
       },
