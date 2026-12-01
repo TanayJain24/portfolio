@@ -48,4 +48,4 @@ Deployed on Vercel.
 
 ## License
 
-Code is MIT. The writing, photos and résumé are mine, so please don't reuse those.
+Code is MIT. The writing, photos and resume are mine, so please don't reuse those.
