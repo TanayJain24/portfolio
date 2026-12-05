@@ -48,7 +48,18 @@ const nextConfig: NextConfig = {
   // (agents/index.html). Map extension-less URLs onto those files so reloads
   // and deep links inside the demo work.
   async rewrites() {
+    // Private Ironman app (separate Vercel project, basePath /ironman). Only active when IRONMAN_ORIGIN is set,
+    // e.g. https://ironman-xyz.vercel.app. The portfolio never links to it.
+    const ironman = process.env.IRONMAN_ORIGIN?.replace(/\/$/, "");
+    const ironmanRoutes = ironman
+      ? [
+          { source: "/ironman", destination: `${ironman}/ironman` },
+          { source: "/ironman/:path*", destination: `${ironman}/ironman/:path*` },
+          { source: "/api/ironman/v1/:path*", destination: `${ironman}/ironman/api/v1/:path*` },
+        ]
+      : [];
     return [
+      ...ironmanRoutes,
       { source: "/demos/tanayos", destination: "/demos/tanayos/index.html" },
       { source: "/demos/tanayos/:path((?!.*\\.).*)", destination: "/demos/tanayos/:path/index.html" },
     ];
